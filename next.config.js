@@ -1,21 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   trailingSlash: false,
+  // middleware.js removes the slash itself, so an old URL with a slash needs one redirect, not two
+  skipTrailingSlashRedirect: true,
   compress: true,
-  swcMinify: true,
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
 
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'praxis-altstetten.ch',
-        pathname: '/wp-content/**',
-      },
-    ],
-  },
   async redirects() {
     return [
       {
@@ -100,16 +92,6 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: '/leistungen',
-        destination: '/#services',
-        permanent: true,
-      },
-      {
-        source: '/leistungen/',
-        destination: '/#services',
-        permanent: true,
-      },
-      {
         source: '/leistungen-alt/:path*',
         destination: '/#services',
         permanent: true,
@@ -152,46 +134,6 @@ const nextConfig = {
       {
         source: '/hausaerzte-zuerich-altstetten/:path*',
         destination: '/#team',
-        permanent: true,
-      },
-      {
-        source: '/service/herzuntersuchung',
-        destination: '/leistungen/herzuntersuchung',
-        permanent: true,
-      },
-      {
-        source: '/service/herzuntersuchung/',
-        destination: '/leistungen/herzuntersuchung',
-        permanent: true,
-      },
-      {
-        source: '/Service/herzuntersuchung',
-        destination: '/leistungen/herzuntersuchung',
-        permanent: true,
-      },
-      {
-        source: '/Service/herzuntersuchung/',
-        destination: '/leistungen/herzuntersuchung',
-        permanent: true,
-      },
-      {
-        source: '/service/weitere-untersuchungen',
-        destination: '/leistungen/vorsorge-checkup',
-        permanent: true,
-      },
-      {
-        source: '/service/weitere-untersuchungen/',
-        destination: '/leistungen/vorsorge-checkup',
-        permanent: true,
-      },
-      {
-        source: '/service/:slug',
-        destination: '/leistungen/:slug',
-        permanent: true,
-      },
-      {
-        source: '/Service/:slug',
-        destination: '/leistungen/:slug',
         permanent: true,
       },
       {
@@ -272,36 +214,6 @@ const nextConfig = {
       {
         source: '/uber-uns/',
         destination: '/#about',
-        permanent: true,
-      },
-      {
-        source: '/team/:slug',
-        destination: '/aerzte/:slug',
-        permanent: true,
-      },
-      {
-        source: '/doctor/:slug',
-        destination: '/aerzte/:slug',
-        permanent: true,
-      },
-      {
-        source: '/team',
-        destination: '/#team',
-        permanent: true,
-      },
-      {
-        source: '/team/',
-        destination: '/#team',
-        permanent: true,
-      },
-      {
-        source: '/doctor',
-        destination: '/#team',
-        permanent: true,
-      },
-      {
-        source: '/doctor/',
-        destination: '/#team',
         permanent: true,
       },
       {

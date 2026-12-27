@@ -1,54 +1,43 @@
 /**
- * Dynamic Sitemap Generator – Hausarztpraxis Zürich Altstetten
- * Generates /sitemap.xml automatically with current lastmod.
+ * Dynamic Sitemap Generator – Hausarztpraxis Zürich-Altstetten
+ * Generates /sitemap.xml. No lastmod: we have no real change dates, and a build date would be wrong.
  */
 
-import { SERVICES, TEAM } from '@/data/siteData';
+import { TEAM } from '@/data/siteData';
+import { SERVICES } from '@/data/services';
+import { ARTICLES } from '@/data/articles';
 import { DOCTORS_DETAILED } from '@/data/doctorsDetailedData';
 
 const BASE_URL = 'https://praxis-altstetten.ch';
 
 export default function sitemap() {
-  const currentDate = new Date();
-
-  /* ── Static pages ── */
+  /* ── Static pages (/datenschutz and /cookies are noindex, so they are not listed) ── */
   const staticPages = [
     {
       url: BASE_URL,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
+      url: `${BASE_URL}/leistungen`,
+      changeFrequency: 'weekly',
+      priority: 0.95,
+    },
+    {
       url: `${BASE_URL}/verkehrsmedizin`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.95,
     },
     {
       url: `${BASE_URL}/impressum`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.4,
-    },
-    {
-      url: `${BASE_URL}/datenschutz`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.4,
-    },
-    {
-      url: `${BASE_URL}/cookies`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.3,
     },
   ];
 
-  /* ── Dynamic service pages (all 12 rewritten services) ── */
-  const servicePages = SERVICES.map((service) => ({
-    url: `${BASE_URL}/leistungen/${service.slug}`,
-    lastModified: currentDate,
+  /* ── Service pages under /leistungen (/verkehrsmedizin is listed above) ── */
+  const servicePages = SERVICES.filter((service) => service.href.startsWith('/leistungen/')).map((service) => ({
+    url: `${BASE_URL}${service.href}`,
     changeFrequency: 'weekly',
     priority: 0.9,
   }));
@@ -59,10 +48,16 @@ export default function sitemap() {
   );
   const doctorPages = doctorSlugs.map((slug) => ({
     url: `${BASE_URL}/aerzte/${slug}`,
-    lastModified: currentDate,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
 
-  return [...staticPages, ...servicePages, ...doctorPages];
+  /* ── Ratgeber: overview, clinics by city and articles ── */
+  const guidePages = ['', '/jerumed-praxen', ...ARTICLES.map((a) => `/${a.slug}`)].map((path) => ({
+    url: `${BASE_URL}/ratgeber${path}`,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...servicePages, ...doctorPages, ...guidePages];
 }

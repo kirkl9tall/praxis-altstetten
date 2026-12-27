@@ -3,31 +3,22 @@ import '@/styles/components.css';
 import JsonLd from '@/components/JsonLd';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
+import CookieConsent from '@/components/CookieConsent';
+import { SHARE_IMAGE } from '@/data/shareImage';
 
 
 /* ── Viewport (Next.js 14+ best practice: separate export) ── */
 export const viewport = {
-  themeColor: '#0c2340',
+  themeColor: '#1A6E73',
   width: 'device-width',
   initialScale: 1,
 };
 
 /* ── Global Metadata ── */
 export const metadata = {
-  title: "Hausarzt & Arztpraxis Zürich Altstetten | Badenerstrasse 621",
+  title: "Hausarztpraxis Zürich-Altstetten | Hausarzt Altstetten",
   description:
-    "Ihre Hausarztpraxis in Zürich Altstetten an der Badenerstrasse 621. Umfassende Grundversorgung, persönliche Beratung & zeitnahe Termine. Jetzt Termin buchen!",
-  keywords: [
-    "Hausarzt Altstetten",
-    "Arztpraxis Altstetten",
-    "Hausarzt Zürich",
-    "Allgemeinmedizin 8048",
-    "Eiseninfusion Zürich",
-    "Dr. Saskia Rodriguez",
-    "Dr. Awad Abuawad",
-    "Dr. Amin Zahran",
-    "Dr. Mohammad Kassar",
-  ],
+    "Hausarztpraxis in Zürich-Altstetten, Badenerstrasse 621: Akutsprechstunde, Check-up, Impfungen. Neue Patienten willkommen. Sprechstunde nur mit Termin.",
   metadataBase: new URL("https://praxis-altstetten.ch"),
   alternates: {
     canonical: "/",
@@ -42,24 +33,18 @@ export const metadata = {
     ],
   },
   openGraph: {
-    title: "Hausarzt & Arztpraxis Zürich Altstetten | Badenerstrasse 621",
-    description: "Ihre Hausarztpraxis in Zürich Altstetten an der Badenerstrasse 621. Umfassende Grundversorgung, persönliche Beratung & zeitnahe Termine. Jetzt Termin buchen!",
-    images: [
-      {
-        url: '/images/og-image.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Hausarztpraxis Zürich Altstetten – Moderne Arztpraxis an der Badenerstrasse 621',
-        type: 'image/webp',
-      },
-    ],
+    url: '/',
+    type: 'website',
+    locale: 'de_CH',
+    title: "Hausarztpraxis Zürich-Altstetten | Hausarzt Altstetten",
+    description: "Hausarztpraxis in Zürich-Altstetten, Badenerstrasse 621: Akutsprechstunde, Check-up, Impfungen. Neue Patienten willkommen. Sprechstunde nur mit Termin.",
+    images: [SHARE_IMAGE],
   },
 
   /* ── Twitter Card ── */
+  // Title, text and image come from each page's openGraph
   twitter: {
     card: 'summary_large_image',
-    title: "Hausarzt & Arztpraxis Zürich Altstetten | Badenerstrasse 621",
-    description: "Ihre Hausarztpraxis in Zürich Altstetten an der Badenerstrasse 621. Umfassende Grundversorgung, persönliche Beratung & zeitnahe Termine.",
   },
 
   /* ── Icons / Favicon ── */
@@ -75,9 +60,9 @@ export const metadata = {
   /* ── Additional Meta Tags for Local SEO ── */
   other: {
     'geo.region': 'CH-ZH',
-    'geo.placename': 'Zürich Altstetten',
-    'geo.position': '47.3785;8.4885',
-    'ICBM': '47.3785, 8.4885',
+    'geo.placename': 'Zürich-Altstetten',
+    'geo.position': '47.3857252;8.492334',
+    'ICBM': '47.3857252, 8.492334',
     'revisit-after': '7 days',
     'content-language': 'de-CH',
   },
@@ -87,10 +72,9 @@ export const metadata = {
 
   /* ── Creator ── */
   creator: 'Jerumed Nexus GmbH',
-  publisher: 'Hausarztpraxis Zürich Altstetten',
+  publisher: 'Hausarztpraxis Zürich-Altstetten',
 };
 
-import Script from 'next/script';
 import { Playfair_Display, Source_Sans_3 } from 'next/font/google';
 
 const playfair = Playfair_Display({
@@ -107,17 +91,10 @@ const sourceSans = Source_Sans_3({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" className={`${playfair.variable} ${sourceSans.variable}`}>
+    <html lang="de-CH" className={`${playfair.variable} ${sourceSans.variable}`}>
       <body>
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-C7GBELNGF5" strategy="lazyOnload" />
-        <Script id="google-analytics" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-C7GBELNGF5');
-          `}
-        </Script>
+        <a href="#main" className="skipLink">Zum Inhalt springen</a>
+        <CookieConsent />
         <AnalyticsTracker />
         <JsonLd />
         {children}

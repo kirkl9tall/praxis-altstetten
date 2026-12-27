@@ -1,10 +1,11 @@
-import { SITE } from '@/data/siteData';
+import { SHARE_IMAGE } from '@/data/shareImage';
+import { SITE, TEAM } from '@/data/siteData';
 import { MapPinIcon, PhoneIcon, MailIcon } from '@/components/Icons';
 
 export const metadata = {
-  title: 'Kontakt, Adresse & Impressum | Hausarztpraxis Altstetten',
+  title: 'Impressum | Hausarztpraxis Zürich-Altstetten',
   description:
-    'Kontakt & Adresse der Hausarztpraxis Zürich Altstetten (Badenerstrasse 621). Telefon: 044 244 09 99, Öffnungszeiten, Sprechstunden & Notfall-Informationen.',
+    'Impressum der Hausarztpraxis Zürich-Altstetten, Badenerstrasse 621, 8048 Zürich. Kontakt: Telefon 044 244 09 99. Sprechstunde nur mit Termin.',
   robots: {
     index: true,
     follow: true,
@@ -13,10 +14,11 @@ export const metadata = {
     canonical: 'https://praxis-altstetten.ch/impressum',
   },
   openGraph: {
-    title: 'Kontakt, Adresse & Impressum | Hausarztpraxis Altstetten',
+    title: 'Impressum | Hausarztpraxis Zürich-Altstetten',
     description:
-      'Kontakt & Adresse der Hausarztpraxis Zürich Altstetten (Badenerstrasse 621). Telefon: 044 244 09 99, Öffnungszeiten, Sprechstunden & Notfall-Informationen.',
+      'Impressum der Hausarztpraxis Zürich-Altstetten, Badenerstrasse 621, 8048 Zürich. Kontakt: Telefon 044 244 09 99. Sprechstunde nur mit Termin.',
     url: 'https://praxis-altstetten.ch/impressum',
+    images: [SHARE_IMAGE],
     type: 'website',
     locale: 'de_CH',
   },
@@ -44,7 +46,7 @@ const breadcrumbJsonLd = {
 
 export default function Impressum() {
   return (
-    <div className="legalPage">
+    <main id="main" tabIndex={-1} className="legalPage">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -54,14 +56,15 @@ export default function Impressum() {
         .legalHero { background: linear-gradient(135deg, var(--navy), var(--navy-dark)); padding: clamp(36px, 6vw, 48px) clamp(16px, 4vw, 24px) clamp(32px, 5vw, 44px); text-align: center; }
         .legalHero h1 { font-family: var(--f-head); font-size: clamp(26px, 4.5vw, 40px); font-weight: 700; color: white; margin-bottom: 8px; }
         .legalHero p { color: rgba(255,255,255,.6); font-size: clamp(13px, 2vw, 15px); }
-        .legalBack { display: inline-flex; align-items: center; gap: 6px; color: #1293ca; font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 20px; transition: opacity .2s; }
+        .legalBack { display: inline-flex; align-items: center; min-height: 24px; gap: 6px; color: var(--teal-light); font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 20px; transition: opacity .2s; }
         .legalBack:hover { opacity: .7; }
         .legalBody { max-width: 760px; margin: 0 auto; padding: clamp(32px, 5vw, 48px) clamp(16px, 4vw, 24px) clamp(48px, 8vw, 80px); }
         .legalBody h2 { font-family: var(--f-head); font-size: clamp(19px, 3vw, 22px); font-weight: 700; color: var(--navy); margin: 36px 0 14px; }
         .legalBody h2:first-child { margin-top: 0; }
         .legalBody p { font-size: 15px; line-height: 1.85; color: var(--text-light); margin-bottom: 14px; overflow-wrap: break-word; }
-        .legalBody a { color: #1293ca; text-decoration: underline; word-break: break-all; }
+        .legalBody a { color: var(--teal-text); text-decoration: underline; word-break: break-all; }
         .legalInfo { background: var(--cream); border-radius: 12px; padding: clamp(18px, 4vw, 28px); margin-bottom: 32px; border: 1px solid var(--border); overflow-wrap: break-word; }
+        .legalInfoItem a { display: inline-block; min-height: 24px; }
         .legalInfoItem { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; font-size: 15px; color: var(--text); }
         .legalInfoItem:last-child { margin-bottom: 0; }
         .legalInfoItem svg { color: #1293ca; flex-shrink: 0; margin-top: 2px; }
@@ -77,7 +80,7 @@ export default function Impressum() {
         <h2>Betreiberin der Website</h2>
         <div className="legalInfo">
           <p style={{ fontFamily: 'var(--f-head)', fontSize: 20, fontWeight: 700, color: 'var(--navy)', marginBottom: 16 }}>
-            Hausarztpraxis Zürich Altstetten
+            Hausarztpraxis Zürich-Altstetten
           </p>
           <div className="legalInfoItem"><MapPinIcon size={18} /><span>{SITE.addressStreet}<br />{SITE.addressCity}</span></div>
           <div className="legalInfoItem"><PhoneIcon size={18} /><span>{SITE.phone}</span></div>
@@ -85,10 +88,11 @@ export default function Impressum() {
         </div>
 
         <h2>Vertretungsberechtigte Person</h2>
-        <p>Dipl. Arzt A. Abuawad, Arzt für Allgemeinmedizin</p>
+        <p>Dipl. Arzt Awad Abuawad, Praktischer Arzt</p>
 
         <h2>Berufsbezeichnung</h2>
-        <p>Ärzte für Allgemeinmedizin, verliehen in der Schweiz. Die Berufsausübung unterliegt dem Medizinalberufegesetz (MedBG) und wird durch die kantonale Gesundheitsdirektion des Kantons Zürich beaufsichtigt.</p>
+        <p>{TEAM.map((t) => <span key={t.slug}>{t.name}, {t.role}<br /></span>)}</p>
+        <p>Die Berufsausübung unterliegt dem Medizinalberufegesetz (MedBG) und wird durch die kantonale Gesundheitsdirektion des Kantons Zürich beaufsichtigt.</p>
 
         <h2>Berufsverband</h2>
         <p>FMH – Verbindung der Schweizer Ärztinnen und Ärzte<br />
@@ -109,6 +113,6 @@ export default function Impressum() {
         <strong>Jerumed Nexus GmbH</strong><br />
         <a href="https://jerumed.com" target="_blank" rel="noopener noreferrer">jerumed.com</a></p>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,8 +1,13 @@
 import { notFound } from 'next/navigation';
 import { TEAM, SITE } from '@/data/siteData';
+import { getServices } from '@/data/services';
 import { DOCTORS_DETAILED } from '@/data/doctorsDetailedData';
+import { CLINIC, doctorId } from '@/data/clinicSchema';
+import { SHARE_IMAGE } from '@/data/shareImage';
 import Image from 'next/image';
 import Link from 'next/link';
+import Navbar from '@/components/Navbar';
+import FooterClient from '@/components/FooterClient';
 import {
   PhoneIcon,
   CalendarIcon,
@@ -25,12 +30,11 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const detailed = DOCTORS_DETAILED[slug];
   const member = TEAM.find((m) => m.slug === slug);
-  if (!detailed && !member) return {};
+  if (!member) return {};
 
-  const name = detailed?.name || member?.name;
-  const title = detailed?.metaTitle || `${name} – Hausarztpraxis Zürich Altstetten`;
-  const description = detailed?.metaDesc || detailed?.lead || member?.bio;
-  const photo = detailed?.photo || member?.photo || '/images/og-image.webp';
+  const name = member?.name;
+  const title = detailed?.metaTitle || `${name} – Hausarztpraxis Zürich-Altstetten`;
+  const description = detailed?.metaDesc || member?.bio;
 
   return {
     title,
@@ -42,7 +46,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `https://praxis-altstetten.ch/aerzte/${slug}`,
-      images: [{ url: photo, width: 800, height: 800, alt: name }],
+      images: [SHARE_IMAGE],
       type: 'profile',
       locale: 'de_CH',
     },
@@ -54,50 +58,29 @@ export default async function DoctorPage({ params }) {
   const detailed = DOCTORS_DETAILED[slug];
   const member = TEAM.find((m) => m.slug === slug);
 
-  if (!detailed && !member) {
+  if (!member) {
     notFound();
   }
 
-  const name = detailed?.name || member?.name;
-  const role = detailed?.role || member?.role;
-  const roleDetail = detailed?.roleDetail || member?.roleDetail;
-  const photo = detailed?.photo || member?.photo;
-  const initials = detailed?.initials || member?.initials || 'MZ';
-  const lead = detailed?.lead || member?.bio;
-  const experience = detailed?.experience || 'Erfahrener Mediziner';
-  const languages = detailed?.languages || member?.languages || 'Deutsch';
-  const sections = detailed?.sections || [];
-  const faqs = detailed?.faqs || [];
+  const { name, role, photo, initials, bio, languages } = member;
+  const services = getServices(detailed?.serviceSlugs || [])
+    .map((s) => ({ title: s.title, href: s.href }));
+  if (detailed?.showLongevityLink) {
+    services.push({ title: 'Regenerative Medizin & Longevity', href: '/#naturmedizin' });
+  }
 
-  // Physician Schema
-  const physicianSchema = {
+  // Person and Physician, same @id as in the clinic's list of doctors
+  const personSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Physician',
-    '@id': `https://praxis-altstetten.ch/aerzte/${slug}#physician`,
-    name: name,
+    '@type': ['Person', 'Physician'],
+    '@id': doctorId(slug),
+    name,
     jobTitle: role,
-    description: lead,
+    description: bio,
     image: photo ? `https://praxis-altstetten.ch${photo}` : undefined,
     url: `https://praxis-altstetten.ch/aerzte/${slug}`,
-    medicalSpecialty: [
-      'GeneralPractice',
-      'InternalMedicine',
-      'PreventiveMedicine',
-    ],
-    worksFor: {
-      '@type': ['MedicalClinic', 'MedicalBusiness'],
-      '@id': 'https://praxis-altstetten.ch/#clinic',
-      name: 'Hausarztpraxis Zürich Altstetten',
-      url: 'https://praxis-altstetten.ch',
-    },
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Badenerstrasse 621',
-      addressLocality: 'Zürich',
-      postalCode: '8048',
-      addressCountry: 'CH',
-    },
-    telephone: '+41 44 244 09 99',
+    worksFor: CLINIC,
+    address: CLINIC.address,
     knowsLanguage: languages.split(',').map((l) => l.trim()),
   };
 
@@ -128,50 +111,30 @@ export default async function DoctorPage({ params }) {
     ],
   };
 
-  // FAQPage Schema
-  const faqSchema = faqs.length
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.a,
-          },
-        })),
-      }
-    : null;
-
   // Other doctors for internal linking
   const otherDoctors = TEAM.filter((m) => m.slug !== slug);
 
   return (
-    <main role="main" className="doctorDetailMain">
+    <>
+      <Navbar />
+      <main id="main" tabIndex={-1} className="doctorDetailMain">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
         <style dangerouslySetInnerHTML={{ __html: `
           .doctorDetailMain {
             font-family: var(--f-body, system-ui, sans-serif);
             color: var(--text, #1e293b);
-            background: #f8fafc;
+            background: var(--warm-white);
             min-height: 100vh;
           }
           .doctorHero {
-            background: linear-gradient(135deg, #0c2340 0%, #1e3a5f 100%);
+            background: linear-gradient(135deg, var(--navy), var(--navy-dark));
             padding: clamp(48px, 6vw, 72px) 24px clamp(60px, 8vw, 90px);
             text-align: center;
             color: white;
@@ -181,8 +144,9 @@ export default async function DoctorPage({ params }) {
           .doctorBack {
             display: inline-flex;
             align-items: center;
+            min-height: 24px;
             gap: 6px;
-            color: #5eead4;
+            color: var(--teal-light);
             font-size: 14.5px;
             font-weight: 600;
             text-decoration: none;
@@ -190,6 +154,11 @@ export default async function DoctorPage({ params }) {
             transition: opacity .2s;
           }
           .doctorBack:hover { opacity: .8; }
+          .doctorDetailMain h2,
+          .doctorDetailMain h3,
+          .doctorDetailMain h4 {
+            font-family: var(--f-head);
+          }
           .doctorHero h1 {
             font-family: var(--f-head, Georgia, serif);
             font-size: clamp(28px, 4vw, 44px);
@@ -200,16 +169,16 @@ export default async function DoctorPage({ params }) {
           }
           .doctorRoleBadge {
             display: inline-block;
-            background: rgba(94, 234, 212, 0.15);
-            color: #5eead4;
+            background: rgba(71, 191, 196, 0.15);
+            color: var(--teal-light);
             padding: 6px 16px;
             border-radius: 30px;
             font-size: 14px;
             font-weight: 600;
-            border: 1px solid rgba(94, 234, 212, 0.3);
+            border: 1px solid rgba(71, 191, 196, 0.3);
           }
           .doctorContentWrap {
-            max-width: 900px;
+            max-width: var(--page-width-text);
             margin: -40px auto 60px;
             padding: 0 20px;
             position: relative;
@@ -219,7 +188,7 @@ export default async function DoctorPage({ params }) {
             background: white;
             border-radius: 16px;
             box-shadow: 0 10px 30px -5px rgba(0,0,0,0.08);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border);
             overflow: hidden;
             margin-bottom: 30px;
           }
@@ -258,30 +227,16 @@ export default async function DoctorPage({ params }) {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #0c2340;
-            color: #5eead4;
+            background: var(--navy);
+            color: var(--teal-light);
             font-size: 48px;
             font-weight: 700;
           }
           .doctorHeaderMeta { flex: 1; }
-          .doctorBadges {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-          }
-          .doctorBadge {
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
-          }
           .doctorLeadText {
             font-size: 16px;
             line-height: 1.7;
-            color: #334155;
+            color: var(--text-light);
             margin: 0;
           }
           .doctorMetaStrip {
@@ -297,72 +252,17 @@ export default async function DoctorPage({ params }) {
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: #64748b;
+            color: var(--text-light);
             margin-bottom: 4px;
           }
           .doctorMetaItem span {
             font-size: 14.5px;
             font-weight: 600;
-            color: #0c2340;
-          }
-          .doctorSection {
-            padding: 28px 32px;
-            border-bottom: 1px solid #f1f5f9;
-          }
-          .doctorSection:last-child { border-bottom: none; }
-          .doctorSection h2 {
-            font-size: 20px;
-            color: #0c2340;
-            margin: 0 0 14px;
-            font-weight: 700;
-          }
-          .doctorSection p {
-            font-size: 15.5px;
-            line-height: 1.75;
-            color: #475569;
-            margin: 0 0 12px;
-          }
-          .doctorSection ul {
-            margin: 12px 0 0;
-            padding-left: 20px;
-            color: #475569;
-          }
-          .doctorSection li {
-            font-size: 15px;
-            line-height: 1.7;
-            margin-bottom: 8px;
-          }
-          .doctorFaqSection {
-            margin-top: 30px;
-            background: white;
-            border-radius: 16px;
-            padding: 32px;
-            border: 1px solid #e2e8f0;
-          }
-          .doctorFaqSection h2 {
-            font-size: 20px;
-            color: #0c2340;
-            margin: 0 0 20px;
-          }
-          .doctorFaqItem {
-            border-bottom: 1px solid #f1f5f9;
-            padding: 16px 0;
-          }
-          .doctorFaqItem:last-child { border-bottom: none; }
-          .doctorFaqQ {
-            font-weight: 700;
-            color: #0c2340;
-            font-size: 15.5px;
-            margin-bottom: 8px;
-          }
-          .doctorFaqA {
-            font-size: 15px;
-            line-height: 1.7;
-            color: #475569;
+            color: var(--navy);
           }
           .doctorCtaBox {
             margin-top: 30px;
-            background: linear-gradient(135deg, #0c2340, #1e3a5f);
+            background: linear-gradient(135deg, var(--navy), var(--navy-dark));
             color: white;
             border-radius: 16px;
             padding: 36px 32px;
@@ -375,7 +275,7 @@ export default async function DoctorPage({ params }) {
           }
           .doctorCtaBox p {
             font-size: 15px;
-            color: #94a3b8;
+            color: rgba(255,255,255,.9);
             max-width: 600px;
             margin: 0 auto 24px;
             line-height: 1.6;
@@ -390,15 +290,19 @@ export default async function DoctorPage({ params }) {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #0d9488;
-            color: white;
+            background: white;
+            color: #155a5e;
             padding: 12px 26px;
             border-radius: 8px;
             font-weight: 600;
             text-decoration: none;
             transition: background .2s;
           }
-          .btnDoctorPrimary:hover { background: #0f766e; }
+          .btnDoctorPrimary:hover { background: var(--teal-pale); }
+          .doctorCtaBtns a:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 3px;
+          }
           .btnDoctorOutline {
             display: inline-flex;
             align-items: center;
@@ -416,19 +320,20 @@ export default async function DoctorPage({ params }) {
           .colleaguesSection {
             margin-top: 40px;
           }
-          .colleaguesSection h3 {
+          .colleaguesSection > h2,
+          .colleaguesSection > h3 {
             font-size: 18px;
-            color: #0c2340;
+            color: var(--navy);
             margin: 0 0 16px;
           }
           .colleaguesGrid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(max(240px, 30%), 1fr));
             gap: 16px;
           }
           .colleagueCard {
             background: white;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 16px;
             display: flex;
@@ -442,37 +347,41 @@ export default async function DoctorPage({ params }) {
             box-shadow: 0 4px 12px rgba(0,0,0,0.06);
           }
           .colleagueImg {
+            flex-shrink: 0;
             width: 54px;
             height: 54px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #e2e8f0;
+            border: 2px solid var(--border);
           }
           .colleagueAvatarSmall {
+            flex-shrink: 0;
             width: 54px;
             height: 54px;
             border-radius: 50%;
-            background: #0c2340;
-            color: #5eead4;
+            background: var(--navy);
+            color: var(--teal-light);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
             font-size: 16px;
           }
+          .colleagueInfo h3,
           .colleagueInfo h4 {
-            font-size: 14px;
+            font-size: 16px;
+            line-height: 1.3;
             margin: 0 0 2px;
-            color: #0c2340;
+            color: var(--navy);
           }
           .colleagueInfo p {
             font-size: 12px;
             margin: 0 0 4px;
-            color: #64748b;
+            color: var(--text-light);
           }
           .colleagueLink {
             font-size: 12px;
-            color: #0d9488;
+            color: var(--teal-text);
             font-weight: 600;
           }
         ` }} />
@@ -483,7 +392,7 @@ export default async function DoctorPage({ params }) {
             ← Zurück zur Teamübersicht
           </Link>
           <h1>{name}</h1>
-          <div className="doctorRoleBadge">{roleDetail || role}</div>
+          <div className="doctorRoleBadge">{role}</div>
         </section>
 
         {/* Main Content */}
@@ -505,12 +414,7 @@ export default async function DoctorPage({ params }) {
                 )}
               </div>
               <div className="doctorHeaderMeta">
-                <div className="doctorBadges">
-                  <span className="doctorBadge">{experience}</span>
-                  <span className="doctorBadge">Badenerstrasse 621</span>
-                  <span className="doctorBadge">Zürich Altstetten (8048)</span>
-                </div>
-                <p className="doctorLeadText">{lead}</p>
+                <p className="doctorLeadText">{bio}</p>
               </div>
             </div>
 
@@ -522,46 +426,29 @@ export default async function DoctorPage({ params }) {
               </div>
               <div className="doctorMetaItem">
                 <strong>Standort</strong>
-                <span>Badenerstrasse 621, 8048 Zürich</span>
+                <span>{SITE.name}<br />{SITE.address}</span>
               </div>
               <div className="doctorMetaItem">
                 <strong>Gesprochene Sprachen</strong>
                 <span>{languages}</span>
               </div>
-              <div className="doctorMetaItem">
-                <strong>Patientenaufnahme</strong>
-                <span style={{ color: '#0d9488', fontWeight: 600 }}>Neue Patienten willkommen</span>
-              </div>
             </div>
-
-            {/* Biography & Specialties */}
-            {sections.map((sec, idx) => (
-              <section key={idx} className="doctorSection">
-                <h2>{sec.title}</h2>
-                {sec.paragraphs.map((p, pIdx) => (
-                  <p key={pIdx}>{p}</p>
-                ))}
-                {sec.bulletPoints && (
-                  <ul>
-                    {sec.bulletPoints.map((pt, ptIdx) => (
-                      <li key={ptIdx}>{pt}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
           </div>
 
-          {/* FAQs */}
-          {faqs.length > 0 && (
-            <div className="doctorFaqSection">
-              <h2>Häufige Fragen zu {name} in Zürich Altstetten</h2>
-              {faqs.map((faq, fIdx) => (
-                <div key={fIdx} className="doctorFaqItem">
-                  <div className="doctorFaqQ">{faq.q}</div>
-                  <div className="doctorFaqA">{faq.a}</div>
-                </div>
-              ))}
+          {/* Links to services that match the doctor's title */}
+          {services.length > 0 && (
+            <div className="colleaguesSection">
+              <h2>Leistungen</h2>
+              <div className="colleaguesGrid">
+                {services.map((s) => (
+                  <Link key={s.href} href={s.href} className="colleagueCard">
+                    <div className="colleagueInfo">
+                      <h3>{s.title}</h3>
+                      <span className="colleagueLink">Mehr erfahren →</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 
@@ -569,7 +456,7 @@ export default async function DoctorPage({ params }) {
           <div className="doctorCtaBox">
             <h3>Termin bei {name} buchen</h3>
             <p>
-              Vereinbaren Sie Ihren Termin ganz einfach online oder kontaktieren Sie unser Praxisteam telefonisch während unserer Sprechzeiten. Bei akuten Notfällen vergeben wir zeitnahe Termine am selben Tag.
+              Vereinbaren Sie Ihren Termin ganz einfach online oder kontaktieren Sie unser Praxisteam telefonisch während unserer Sprechzeiten. Bei akuten Beschwerden suchen wir einen Termin so rasch wie möglich.
             </p>
             <div className="doctorCtaBtns">
               <a
@@ -581,7 +468,7 @@ export default async function DoctorPage({ params }) {
                 <CalendarIcon /> Online Termin buchen
               </a>
               <a href={`tel:${SITE.phoneTel}`} className="btnDoctorOutline">
-                <PhoneIcon /> Praxis anrufen: {SITE.phone}
+                <PhoneIcon /> <span>Praxis anrufen: <span style={{ whiteSpace: 'nowrap' }}>{SITE.phone}</span></span>
               </a>
             </div>
           </div>
@@ -621,6 +508,8 @@ export default async function DoctorPage({ params }) {
           )}
         </div>
       </main>
+      <FooterClient />
+    </>
   );
 }
 

@@ -1,4 +1,17 @@
 import { NextResponse } from 'next/server';
+import { SERVICES } from '@/data/services';
+import { TEAM } from '@/data/siteData';
+
+/* Photos that got a descriptive name */
+const RENAMED_IMAGES = {
+  '/images/praxis/1x.webp': '/images/praxis/empfang.webp',
+  '/images/praxis/3x.webp': '/images/praxis/behandlungsraum-mit-liege.webp',
+  '/images/praxis/4x.webp': '/images/praxis/wartebereich.webp',
+  '/images/praxis/5x.webp': '/images/praxis/behandlungsraum-mit-schreibtisch.webp',
+  '/images/praxis/6x.webp': '/images/praxis/behandlungsraum-mit-schraenken.webp',
+  '/images/services/Notfallpraxis.webp': '/images/services/aerztliches-gespraech.webp',
+  '/images/team/Dr.%20Chris.webp': '/images/team/dr-christos-bachtsetzis.webp',
+};
 
 const GONE_PATTERNS = [
   /^\/feed(\/.*)?$/i,
@@ -8,21 +21,40 @@ const GONE_PATTERNS = [
   /^\/xmlrpc\.php$/i,
 ];
 
+// Names of services on the old site that are called differently now
+const OLD_SERVICE_NAMES = {
+  'weitere-untersuchungen': 'vorsorge-checkup',
+  'check-ups': 'vorsorge-checkup',
+  mineralmangel: 'eiseninfusion-labor',
+  notfallpraxis: 'akutsprechstunde',
+  'notfallpraxis-walk-in': 'akutsprechstunde',
+  fahreignungsabklaerung: 'verkehrsmedizin',
+};
+
+function serviceAddress(name = '') {
+  const slug = name.toLowerCase();
+  const service = SERVICES.find((s) => s.slug === (OLD_SERVICE_NAMES[slug] || slug));
+  return service ? service.href : '/leistungen';
+}
+
+/* Old addresses had the name with or without its title: "dr-amin-zahran", "amin-zahran" */
+const withoutTitle = (slug) => slug.toLowerCase().replace(/^(pd-)?(dipl-arzt-|dr-)?(med-)?/, '');
+
+function doctorAddress(name = '') {
+  const doctor = TEAM.find((m) => withoutTitle(m.slug) === withoutTitle(name));
+  return doctor ? `/aerzte/${doctor.slug}` : '/#team';
+}
+
 // Mapping of historical 404 URLs to clean 301 destinations
 const REDIRECT_MAP = [
-  // 1. Service: herzuntersuchung
-  { test: /^\/service\/herzuntersuchung\/?$/i, dest: '/leistungen/herzuntersuchung' },
-  // 2. Service: weitere-untersuchungen -> vorsorge-checkup
-  { test: /^\/service\/weitere-untersuchungen\/?$/i, dest: '/leistungen/vorsorge-checkup' },
+  // 1. Old service pages with a new name
   { test: /^\/leistungen\/check-ups\/?$/i, dest: '/leistungen/vorsorge-checkup' },
   { test: /^\/leistungen\/mineralmangel\/?$/i, dest: '/leistungen/eiseninfusion-labor' },
   { test: /^\/leistungen\/notfallpraxis(-walk-in)?\/?$/i, dest: '/leistungen/akutsprechstunde' },
   { test: /^\/notfallpraxis(-walk-in)?\/?$/i, dest: '/leistungen/akutsprechstunde' },
   { test: /^\/walk-in\/?$/i, dest: '/leistungen/akutsprechstunde' },
-  // 3. Service generic -> leistungen
-  { test: /^\/service\/([a-zA-Z0-9_-]+)\/?$/i, dest: (m) => `/leistungen/${m[1].toLowerCase()}` },
-  // 4. leistungen directory root
-  { test: /^\/leistungen\/?$/i, dest: '/#services' },
+  // 3. /service/…: the page with that name, otherwise the overview
+  { test: /^\/service(?:\/([^/]+))?(\/.*)?$/i, dest: (m) => serviceAddress(m[1]) },
   // 5. leistungen-alt (e.g. /leistungen-alt/unsere/author/kensy/)
   { test: /^\/leistungen-alt(\/.*)?$/i, dest: '/#services' },
   // 6. Old service listing
@@ -32,18 +64,10 @@ const REDIRECT_MAP = [
   { test: /^\/Galerienartikel-Typ(\/.*)?$/i, dest: '/#about' },
   // 8. author (e.g. /author/kensy/)
   { test: /^\/author(\/.*)?$/i, dest: '/#team' },
-  // 9. doctors & team archives
-  { test: /^\/(doctor|team)\/(dr-)?saskia-rodriguez\/?$/i, dest: '/aerzte/dr-saskia-rodriguez' },
-  { test: /^\/(doctor|team)\/(dipl-arzt-|dr-)?awad-abuawad\/?$/i, dest: '/aerzte/dipl-arzt-awad-abuawad' },
-  { test: /^\/(doctor|team)\/(dr-)?amin-zahran\/?$/i, dest: '/aerzte/dr-amin-zahran' },
-  { test: /^\/(doctor|team)\/(pd-dr-|dr-)?mohammad-kassar\/?$/i, dest: '/aerzte/pd-dr-mohammad-kassar' },
-  { test: /^\/(doctor|team)\/(dr-)?jamil-alsaaydeh\/?$/i, dest: '/aerzte/dr-jamil-alsaaydeh' },
-  { test: /^\/(doctor|team)\/(dr-)?christos-bachtsetzis\/?$/i, dest: '/aerzte/dr-christos-bachtsetzis' },
+  // 9. /team/… and /doctor/…: the profile of that doctor, otherwise the team section
   { test: /^\/(aerzte|doctor|team)\/(dr-)?(dimitrios-)?patsavoudis\/?$/i, dest: '/' },
-  { test: /^\/team\/([a-zA-Z0-9_-]+)\/?$/i, dest: (m) => `/aerzte/${m[1].toLowerCase()}` },
+  { test: /^\/(?:doctor|team)(?:\/([^/]+))?(\/.*)?$/i, dest: (m) => doctorAddress(m[1]) },
   { test: /^\/hausaerzte-zuerich-altstetten(\/.*)?$/i, dest: '/#team' },
-  { test: /^\/doctor(\/.*)?$/i, dest: '/#team' },
-  { test: /^\/team\/?$/i, dest: '/#team' },
   // 10. home & 810
   { test: /^\/home\/?$/i, dest: '/' },
   { test: /^\/810\/?$/i, dest: '/' },
@@ -52,7 +76,7 @@ const REDIRECT_MAP = [
   // 12. category
   { test: /^\/category(\/.*)?$/i, dest: '/' },
   // 13. Appointments, vacancies, contact
-  { test: /^\/freie-stellen\/?$/i, dest: '/#contact' },
+  { test: /^\/(freie-stellen|stellenangebote?)\/?$/i, dest: '/#contact' },
   { test: /^\/make-an-appointment\/?$/i, dest: '/#contact' },
   { test: /^\/hausarztpraxis-altstetten-zuerich-kontakt\/?$/i, dest: '/#contact' },
   { test: /^\/(contact|kontakt)\/?$/i, dest: '/#contact' },
@@ -61,9 +85,12 @@ const REDIRECT_MAP = [
   { test: /^\/neuigkeiten-hausarztpraxis-zuerich-atlstetten\/?$/i, dest: '/' },
   { test: /^\/grippesaison-gesundheitstipps-fur-den-winter\/?$/i, dest: '/' },
   // 15. About / Über uns
-  { test: /^\/(about|uber-uns)\/?$/i, dest: '/#about' },
-  // 16. Impressum trailing slash normalization
-  { test: /^\/impressum\/$/i, dest: '/impressum' },
+  { test: /^\/(about|uber-uns|qualitaet-akkreditierung)\/?$/i, dest: '/#about' },
+  // 16. Impressum: other spellings and old addresses
+  { test: /^\/(de\/)?impressum(\.html)?\/?$/i, dest: '/impressum' },
+  { test: /^\/(imprint|legal-notice|rechtliches)\/?$/i, dest: '/impressum' },
+  // 17. Doctors overview
+  { test: /^\/(aerzte|ueber-uns)\/?$/i, dest: '/#team' },
 ];
 
 export function middleware(request) {
@@ -75,11 +102,15 @@ export function middleware(request) {
     return NextResponse.redirect(canonicalUrl, 301);
   }
 
+  const newImage = RENAMED_IMAGES[pathname];
+  if (newImage) return NextResponse.redirect(new URL(newImage, 'https://praxis-altstetten.ch'), 301);
+
   // 2. 301 Redirects for historical 404 addresses to preserve authority
   for (const rule of REDIRECT_MAP) {
     const match = pathname.match(rule.test);
     if (match) {
       const destination = typeof rule.dest === 'function' ? rule.dest(match) : rule.dest;
+      if (destination === pathname) break; // already the right address
       const targetUrl = new URL(destination, 'https://praxis-altstetten.ch');
       return NextResponse.redirect(targetUrl, 301);
     }
@@ -124,6 +155,13 @@ export function middleware(request) {
         'X-Robots-Tag': 'noindex, nofollow',
       },
     });
+  }
+
+  // 7. One address per page: without a slash at the end
+  if (pathname !== '/' && pathname.endsWith('/')) {
+    const url = new URL(request.url);
+    url.pathname = pathname.replace(/\/+$/, '');
+    return NextResponse.redirect(url, 301);
   }
 
   return NextResponse.next();

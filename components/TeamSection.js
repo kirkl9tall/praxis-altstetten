@@ -10,14 +10,14 @@ export default function TeamSection() {
   return (
     <section id="team" className="team">
       <div className="teamInner">
-        <SectionTitle sub="Unser Team" title="Wir sprechen Ihre Sprache – Arabisch, Englisch, Französisch & Spanisch in Zürich-Altstetten" />
+        <SectionTitle sub="Unser Team" title="Wir sprechen Ihre Sprache in Zürich-Altstetten" />
         <FadeIn>
-          <p className="teamDesc">Unser Ärzteteam besteht aus erfahrenen und engagierten Fachärzten, die sich mit Kompetenz und Menschlichkeit um Ihre Gesundheit kümmern.</p>
+          <p className="teamDesc">Unser Ärzteteam besteht aus erfahrenen und engagierten Ärztinnen und Ärzten, die sich mit Kompetenz und Menschlichkeit um Ihre Gesundheit kümmern.</p>
         </FadeIn>
         <div className="teamGrid">
           {TEAM.map((t, i) => (
             <FadeIn key={t.slug || i} delay={i * 0.1}>
-              <Link href={`/aerzte/${t.slug}`} className="teamCard teamCardClickable" style={{ animationDelay: `-${i * 0.8}s`, textDecoration: 'none', color: 'inherit', display: 'block' }}>
+              <Link href={`/aerzte/${t.slug}`} className="teamCard teamCardClickable" style={{ animationDelay: `-${i * 0.8}s` }}>
                 {t.photo ? (
                   <Image
                     src={t.photo}
@@ -25,7 +25,7 @@ export default function TeamSection() {
                     className="teamPhoto"
                     width={240}
                     height={240}
-                    sizes="(max-width: 768px) 50vw, 240px"
+                    sizes="(max-width: 600px) 96px, (max-width: 1499px) 220px, 270px"
                     style={{ objectFit: 'cover', objectPosition: 'top center' }}
                   />
                 ) : (
@@ -36,7 +36,7 @@ export default function TeamSection() {
                 <h3>{t.name}</h3>
                 <p>{t.role}</p>
                 {t.roleDetail && <p>{t.roleDetail}</p>}
-                {t.languages && <p style={{ fontSize: 11, color: 'var(--text-light)', marginTop: 4 }}>🌐 {t.languages}</p>}
+                {t.languages && <p className="teamLanguages">🌐 {t.languages}</p>}
                 <span className="teamMore">Vollständiges Profil ansehen →</span>
               </Link>
             </FadeIn>

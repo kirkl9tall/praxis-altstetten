@@ -26,7 +26,7 @@ export default function FadeIn({ children, delay = 0, className = '', style = {}
   return (
     <div
       ref={ref}
-      className={className}
+      className={`fadeIn ${className}`.trim()}
       style={{
         opacity: !mounted ? 1 : (visible ? 1 : 0),
         transform: !mounted ? 'none' : (visible ? 'translateY(0)' : 'translateY(24px)'),

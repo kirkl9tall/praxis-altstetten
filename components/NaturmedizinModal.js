@@ -33,7 +33,7 @@ export default function NaturmedizinModal({ onClose }) {
           </p>
         </div>
 
-        <button className="modalClose" onClick={onClose} aria-label="Schliessen" style={{ color: 'white', top: 20, right: 20 }}>
+        <button className="modalClose" onClick={onClose} aria-label="Schliessen" style={{ color: 'var(--navy)', top: 20, right: 20 }}>
           <CloseIcon size={24} />
         </button>
 
@@ -93,7 +93,7 @@ export default function NaturmedizinModal({ onClose }) {
                     </div>
 
                     <div style={{ textAlign: 'right' }}>
-                      <span style={{ display: 'inline-block', padding: '4px 12px', borderRadius: '12px', fontSize: '13px', fontWeight: 700, color: 'var(--teal-dark, #15366C)', background: '#EBF5FC', border: '1px solid #D6EAF5', whiteSpace: 'nowrap' }}>
+                      <span style={{ display: 'inline-block', padding: '4px 12px', borderRadius: '12px', fontSize: '13px', fontWeight: 700, color: 'var(--teal-text)', background: '#EBF5FC', border: '1px solid #D6EAF5', whiteSpace: 'nowrap' }}>
                         {item.price}
                       </span>
                     </div>
@@ -107,7 +107,7 @@ export default function NaturmedizinModal({ onClose }) {
                     <div style={{ background: '#F8FBFE', borderRadius: 8, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {item.benefits.map((b, bIdx) => (
                         <div key={bIdx} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: '#1f3d61' }}>
-                          <span style={{ color: '#229E54', fontWeight: 'bold' }}>✓</span>
+                          <span style={{ color: '#16733B', fontWeight: 'bold' }}>✓</span>
                           <span>{b}</span>
                         </div>
                       ))}
@@ -140,7 +140,7 @@ export default function NaturmedizinModal({ onClose }) {
             >
               <CalendarIcon size={18} /> Gesamten Termin online vereinbaren
             </a>
-            <p style={{ textAlign: 'center', fontSize: 12, color: '#64748B', maxWidth: 760, margin: '16px auto 0', lineHeight: 1.5 }}>
+            <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-light)', maxWidth: 760, margin: '16px auto 0', lineHeight: 1.5 }}>
               <em>Medizinischer Hinweis: Ergänzende und regenerative Verfahren stellen keine Heilversprechen dar und ersetzen keine schulmedizinische Basisdiagnostik.</em>
             </p>
           </div>

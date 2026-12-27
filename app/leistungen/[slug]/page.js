@@ -1,25 +1,33 @@
-import { SERVICES, SITE } from '@/data/siteData';
-import { SERVICES_DETAILED } from '@/data/servicesDetailedData';
+import { SITE, TEAM } from '@/data/siteData';
+import { SERVICES, getServices } from '@/data/services';
+import { SERVICE_TEXTS } from '@/data/serviceTexts';
+import { CLINIC } from '@/data/clinicSchema';
+import { SHARE_IMAGE } from '@/data/shareImage';
+import { articlesFor } from '@/data/articles';
+import BookingText from '@/components/BookingText';
+import { DOCTORS_DETAILED } from '@/data/doctorsDetailedData';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarIcon, PhoneIcon, MapPinIcon, ClockIcon } from '@/components/Icons';
+import Navbar from '@/components/Navbar';
+import FooterClient from '@/components/FooterClient';
+import { CalendarIcon, PhoneIcon } from '@/components/Icons';
+
+/* /verkehrsmedizin has its own page */
+const PAGES = SERVICES.filter((s) => s.href.startsWith('/leistungen/'));
 
 /* ── Static Params (pre-render all service pages at build time) ── */
 export async function generateStaticParams() {
-  return SERVICES.map((s) => ({ slug: s.slug }));
+  return PAGES.map((s) => ({ slug: s.slug }));
 }
 
 /* ── Dynamic Metadata per Service ── */
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const detailed = SERVICES_DETAILED[slug];
-  const service = SERVICES.find((s) => s.slug === slug);
-  if (!service && !detailed) return {};
+  const service = PAGES.find((s) => s.slug === slug);
+  if (!service) return {};
 
-  const title = detailed?.metaTitle || `${service.title} – Hausarztpraxis Zürich Altstetten`;
-  const description = detailed?.metaDesc || service?.metaDesc || service?.short;
-  const ogImg = detailed?.images?.[0]?.src || service?.img || '/images/og-image.webp';
+  const { metaTitle: title, metaDesc: description } = SERVICE_TEXTS[slug];
 
   return {
     title,
@@ -31,7 +39,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `https://praxis-altstetten.ch/leistungen/${slug}`,
-      images: [{ url: ogImg, width: 800, height: 600, alt: detailed?.h1 || service?.title }],
+      images: [SHARE_IMAGE],
       type: 'article',
       locale: 'de_CH',
     },
@@ -41,45 +49,25 @@ export async function generateMetadata({ params }) {
 /* ── Page Component (Server Component) ── */
 export default async function ServicePage({ params }) {
   const { slug } = await params;
-  const detailed = SERVICES_DETAILED[slug];
-  const service = SERVICES.find((s) => s.slug === slug);
-  if (!service && !detailed) notFound();
+  const service = PAGES.find((s) => s.slug === slug);
+  if (!service) notFound();
 
-  const title = detailed?.title || service.title;
-  const h1 = detailed?.h1 || `${title} in Zürich Altstetten`;
-  const intro = detailed?.intro || service.full;
-  const primaryImg = detailed?.images?.[0]?.src || service.img;
-  const primaryImgAlt = detailed?.images?.[0]?.alt || `${title} in der Hausarztpraxis Zürich Altstetten`;
-  const secondaryImg = detailed?.images?.[1]?.src || '/images/praxis/1x.webp';
-  const secondaryImgAlt = detailed?.images?.[1]?.alt || 'Hausarztpraxis Zürich Altstetten an der Badenerstrasse 621';
-  const tertiaryImg = detailed?.images?.[2]?.src || '/images/praxis/3x.webp';
-  const tertiaryImgAlt = detailed?.images?.[2]?.alt || 'Moderner Behandlungsraum der Hausarztpraxis Altstetten';
+  const { title } = service;
+  const { sections, general, faqs, relatedSlugs, metaDesc } = SERVICE_TEXTS[slug];
+  /* Card text as lead, unless the main text already contains that sentence */
+  const lead = sections.some((s) => s.text?.includes(service.text)) ? null : service.text;
+  const doctors = TEAM.filter((m) => DOCTORS_DETAILED[m.slug]?.serviceSlugs?.includes(slug));
 
-  /* JSON-LD MedicalProcedure Schema */
-  const procedureSchema = {
+  /* JSON-LD Service Schema */
+  const serviceSchema = {
     '@context': 'https://schema.org',
-    '@type': 'MedicalProcedure',
-    '@id': `https://praxis-altstetten.ch/leistungen/${slug}#procedure`,
+    '@type': 'Service',
+    '@id': `https://praxis-altstetten.ch/leistungen/${slug}#service`,
     name: title,
-    description: intro,
+    description: metaDesc,
     url: `https://praxis-altstetten.ch/leistungen/${slug}`,
-    image: `https://praxis-altstetten.ch${primaryImg}`,
-    procedureType: 'http://schema.org/NoninvasiveProcedure',
-    howPerformed: detailed?.procedureParagraphs?.join(' ') || service.full,
-    provider: {
-      '@type': ['MedicalClinic', 'MedicalBusiness'],
-      '@id': 'https://praxis-altstetten.ch/#clinic',
-      name: 'Hausarztpraxis Zürich Altstetten',
-      url: 'https://praxis-altstetten.ch',
-      telephone: '+41 44 244 09 99',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Badenerstrasse 621',
-        addressLocality: 'Zürich',
-        postalCode: '8048',
-        addressCountry: 'CH',
-      },
-    },
+    image: `https://praxis-altstetten.ch${service.img}`,
+    provider: CLINIC,
   };
 
   /* BreadcrumbList Schema */
@@ -98,7 +86,7 @@ export default async function ServicePage({ params }) {
         '@type': 'ListItem',
         position: 2,
         name: 'Leistungen',
-        item: 'https://praxis-altstetten.ch/#services',
+        item: 'https://praxis-altstetten.ch/leistungen',
       },
       {
         '@type': 'ListItem',
@@ -109,44 +97,18 @@ export default async function ServicePage({ params }) {
     ],
   };
 
-  /* FAQPage Schema */
-  const faqSchema = detailed?.faqs?.length
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: detailed.faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.a,
-          },
-        })),
-      }
-    : null;
-
-  /* Related services for internal linking */
-  const relatedSlugs = detailed?.relatedSlugs || [];
-  const relatedServices = SERVICES.filter(
-    (s) => s.slug !== slug && (relatedSlugs.includes(s.slug) || relatedSlugs.length === 0)
-  ).slice(0, 4);
-
   return (
-    <main role="main" className="serviceDetailMain">
+    <>
+      <Navbar />
+      <main id="main" tabIndex={-1} className="serviceDetailMain">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(procedureSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
         <style dangerouslySetInnerHTML={{ __html: `
           .serviceDetailMain {
             font-family: var(--f-body);
@@ -173,6 +135,7 @@ export default async function ServicePage({ params }) {
           .serviceBack {
             display: inline-flex;
             align-items: center;
+            min-height: 24px;
             gap: 6px;
             color: var(--teal-light);
             font-size: 14.5px;
@@ -207,7 +170,7 @@ export default async function ServicePage({ params }) {
           }
 
           .serviceContainer {
-            max-width: 900px;
+            max-width: var(--page-width-text);
             margin: -40px auto 80px;
             padding: clamp(28px, 5vw, 52px);
             background: white;
@@ -261,76 +224,55 @@ export default async function ServicePage({ params }) {
             list-style-type: disc;
           }
 
-          .visualCard {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            background: var(--teal-mint);
-            border: 1px solid var(--teal-pale);
-            border-radius: 14px;
-            padding: 24px;
-            margin: 36px 0;
-          }
-          @media (min-width: 640px) {
-            .visualCard {
-              flex-direction: row;
-              align-items: center;
+          /* Wide screens: heading on the left, text in a line length that reads well */
+          @media (min-width: 860px) {
+            .serviceSection {
+              display: grid;
+              grid-template-columns: 200px minmax(0, 1fr);
+              column-gap: 32px;
+            }
+            .serviceSection > * {
+              grid-column: 2;
+            }
+            .serviceSection > h2 {
+              grid-column: 1;
+              font-size: 23px;
             }
           }
-          .visualCardImg {
-            width: 100%;
-            max-width: 240px;
-            height: 160px;
-            border-radius: 10px;
-            overflow: hidden;
-            flex-shrink: 0;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-          }
-          .visualCardImg img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-          }
-          .visualCardText h3 {
-            font-family: var(--f-head);
-            font-size: 20px;
-            color: var(--navy);
-            margin-bottom: 8px;
-            font-weight: 700;
-          }
-          .visualCardText p {
-            font-size: 14.5px;
-            color: var(--text-light);
-            line-height: 1.65;
-            margin: 0;
+          @media (min-width: 1500px) {
+            .serviceSection {
+              grid-template-columns: 260px minmax(0, 700px);
+            }
+            .serviceSection p {
+              font-size: 17px;
+            }
           }
 
-          .faqSection {
+          .serviceFaq {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
             padding: clamp(24px, 4vw, 36px);
             margin: 44px 0;
           }
-          .faqSection h2 {
+          .serviceFaq h2 {
             font-family: var(--f-head);
             font-size: clamp(22px, 3.5vw, 26px);
             color: var(--navy);
             margin-bottom: 24px;
             font-weight: 700;
           }
-          .faqItem {
+          .serviceFaqItem {
             margin-bottom: 20px;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 20px;
           }
-          .faqItem:last-child {
+          .serviceFaqItem:last-child {
             margin-bottom: 0;
             border-bottom: none;
             padding-bottom: 0;
           }
-          .faqQuestion {
+          .serviceFaqQuestion {
             font-family: var(--f-head);
             font-size: 17.5px;
             color: var(--navy);
@@ -338,10 +280,47 @@ export default async function ServicePage({ params }) {
             margin-bottom: 8px;
             line-height: 1.4;
           }
-          .faqAnswer {
+          .serviceFaqAnswer {
             font-size: 15px;
             line-height: 1.75;
             color: var(--text-light);
+          }
+
+          .serviceDoctors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+          }
+          .serviceDoctor {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+          }
+          .serviceDoctorImg {
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+          }
+          .serviceDoctorName {
+            display: block;
+            font-weight: 700;
+            line-height: 1.35;
+          }
+          .serviceDoctorRole {
+            display: block;
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--text-light);
+          }
+          .servicePraxisImg {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 300px;
+            object-fit: cover;
+            margin: 32px 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
           }
 
           .finalContactBox {
@@ -353,7 +332,7 @@ export default async function ServicePage({ params }) {
             text-align: center;
             box-shadow: 0 8px 30px rgba(71,191,196,0.12);
           }
-          .finalContactBox h3 {
+          .finalContactBox h2 {
             font-family: var(--f-head);
             font-size: clamp(22px, 3.5vw, 26px);
             color: var(--navy);
@@ -402,7 +381,7 @@ export default async function ServicePage({ params }) {
             padding-top: 36px;
             border-top: 1px solid var(--border);
           }
-          .otherServicesSection h3 {
+          .otherServicesSection h2 {
             font-family: var(--f-head);
             font-size: clamp(20px, 3vw, 23px);
             color: var(--navy);
@@ -429,7 +408,7 @@ export default async function ServicePage({ params }) {
             border-color: var(--teal-light);
             background: white;
           }
-          .otherServiceCard h4 {
+          .otherServiceCard h3 {
             font-family: var(--f-head);
             font-size: 16px;
             font-weight: 700;
@@ -446,11 +425,11 @@ export default async function ServicePage({ params }) {
 
         {/* ── Hero ── */}
         <div className="serviceHero">
-          <Link href="/#services" className="serviceBack">
+          <Link href="/leistungen" className="serviceBack">
             ← Zurück zu allen Leistungen
           </Link>
-          <h1>{h1}</h1>
-          <p>{intro}</p>
+          <h1>{title} in Zürich-Altstetten</h1>
+          {lead && <p>{lead}</p>}
         </div>
 
         {/* ── Main Container ── */}
@@ -458,96 +437,66 @@ export default async function ServicePage({ params }) {
           {/* Main Visual */}
           <div className="serviceImageWrap">
             <Image
-              src={primaryImg}
-              alt={primaryImgAlt}
+              src={service.img}
+              alt={service.imgAlt}
               width={900}
               height={400}
               priority
-              sizes="(max-width: 768px) 100vw, 900px"
+              sizes="(max-width: 920px) 86vw, (max-width: 1359px) 794px, 1014px"
             />
           </div>
 
-          {/* Section 1: Wann ist die Untersuchung nötig? */}
-          <section className="serviceSection">
-            <h2>{detailed?.whenNeededTitle || `Wann ist eine ${title} nötig?`}</h2>
-            {detailed?.whenNeededParagraphs?.map((p, i) => (
-              <p key={i}>{p}</p>
-            )) || <p>{service.short}</p>}
+          {/* Main text: locked sections */}
+          {sections.map((s) => (
+            <section key={s.heading} className="serviceSection">
+              <h2>{s.heading}</h2>
+              <p>{s.text}</p>
+            </section>
+          ))}
 
-            {detailed?.whenNeededPoints?.length > 0 && (
-              <ul>
-                {detailed.whenNeededPoints.map((point, i) => (
-                  <li key={i}>{point}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {/* Section 2: Wie läuft die Untersuchung ab? */}
-          <section className="serviceSection">
-            <h2>{detailed?.procedureTitle || 'Wie läuft die Untersuchung ab?'}</h2>
-            {detailed?.procedureParagraphs?.map((p, i) => (
-              <p key={i}>{p}</p>
-            )) || <p>{service.full}</p>}
-          </section>
-
-          {/* Visual Highlight / Diagnostics Card */}
-          <div className="visualCard">
-            <div className="visualCardImg">
-              <Image
-                src={secondaryImg}
-                alt={secondaryImgAlt}
-                width={240}
-                height={160}
-                loading="lazy"
-              />
-            </div>
-            <div className="visualCardText">
-              <h3>Moderne Diagnostik an der Badenerstrasse 621</h3>
-              <p>
-                In unserer Praxis in Zürich Altstetten verfügen wir über moderne medizintechnische
-                Geräte und ein praxiseigenes Labor für unmittelbare Resultate. Schnelle Termine,
-                keine langen Wartezeiten.
-              </p>
-            </div>
-          </div>
-
-          {/* Section 3: Geräte & Praxisausstattung */}
-          <section className="serviceSection">
-            <h2>{detailed?.equipmentTitle || `${title} direkt in der Praxis`}</h2>
-            {detailed?.equipmentParagraphs?.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </section>
-
-          {/* Section 4: Kosten und Krankenkasse */}
-          <section className="serviceSection">
-            <h2>{detailed?.costsTitle || 'Kosten und Krankenkasse'}</h2>
-            {detailed?.costsParagraphs?.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </section>
-
-          {/* Section 5: Häufige Fragen (FAQ) mit FAQPage-Schema */}
-          {detailed?.faqs?.length > 0 && (
-            <div className="faqSection">
-              <h2>Häufige Fragen zu {title} (FAQ)</h2>
-              {detailed.faqs.map((faq, i) => (
-                <div key={i} className="faqItem">
-                  <div className="faqQuestion">{faq.q}</div>
-                  <div className="faqAnswer">{faq.a}</div>
-                </div>
-              ))}
-            </div>
+          {/* General medical information, not from the locked facts */}
+          {general && (
+            <section className="serviceSection">
+              <h2>Allgemeine Hinweise</h2>
+              {general.map((text) => <p key={text}>{text}</p>)}
+            </section>
           )}
 
-          {/* Final Encadré / Contact Box (wie im Referenzstandard vorgeschrieben) */}
-          <div className="finalContactBox">
-            <h3>Termin für {title} in Zürich Altstetten vereinbaren</h3>
-            <p>
-              Wir nehmen neue Patientinnen und Patienten jederzeit gerne auf. Vereinbaren Sie Ihren
-              Termin unkompliziert online oder kontaktieren Sie unser Praxisteam telefonisch.
-            </p>
+          {/* FAQ */}
+          {faqs && (
+            <section className="serviceFaq">
+              <h2>Häufige Fragen</h2>
+              {faqs.map((faq) => (
+                <div key={faq.q} className="serviceFaqItem">
+                  <h3 className="serviceFaqQuestion">{faq.q}</h3>
+                  <p className="serviceFaqAnswer">{faq.a}</p>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Doctors linked to this service (doctorsDetailedData.js) */}
+          {doctors.length > 0 && (
+            <section className="serviceSection">
+              <h2>Ihre Ärzte</h2>
+              <div className="serviceDoctors">
+                {doctors.map((d) => (
+                  <Link key={d.slug} href={`/aerzte/${d.slug}`} className="otherServiceCard serviceDoctor">
+                    <Image src={d.photo} alt="" width={64} height={64} loading="lazy" className="serviceDoctorImg" />
+                    <span>
+                      <span className="serviceDoctorName">{d.name}</span>
+                      <span className="serviceDoctorRole">{d.role}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Booking */}
+          <section className="finalContactBox">
+            <h2>Termin buchen</h2>
+            <BookingText />
 
             <div className="finalMetaGrid">
               <div className="finalMetaItem">
@@ -557,7 +506,7 @@ export default async function ServicePage({ params }) {
                 </svg>
                 <div>
                   <strong>Standort:</strong>
-                  Hausarztpraxis Zürich Altstetten<br />
+                  Hausarztpraxis Zürich-Altstetten<br />
                   {SITE.address}
                 </div>
               </div>
@@ -566,8 +515,8 @@ export default async function ServicePage({ params }) {
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
                 <div>
-                  <strong>Telefonische Beratung:</strong>
-                  <a href={`tel:${SITE.phoneTel}`} style={{ color: 'var(--teal-dark)', fontWeight: 600 }}>
+                  <strong>Telefon:</strong>
+                  <a href={`tel:${SITE.phoneTel}`} style={{ color: 'var(--teal-text)', fontWeight: 600, display: 'inline-block', padding: '2px 0' }}>
                     {SITE.phone}
                   </a>
                 </div>
@@ -599,41 +548,44 @@ export default async function ServicePage({ params }) {
                 className="btn btnOutline"
                 style={{ padding: '14px 28px', fontSize: 15 }}
               >
-                <PhoneIcon /> Praxis anrufen: {SITE.phone}
+                <PhoneIcon /> <span>Praxis anrufen: <span style={{ whiteSpace: 'nowrap' }}>{SITE.phone}</span></span>
               </a>
             </div>
-          </div>
+          </section>
 
-          {/* Additional Praxisfoto for visual richness */}
-          <div style={{ margin: '32px 0', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)' }}>
+          {/* Not twice on the page that already has it as main photo */}
+          {service.img !== '/images/praxis/empfang.webp' && (
             <Image
-              src={tertiaryImg}
-              alt={tertiaryImgAlt}
+              src="/images/praxis/empfang.webp"
+              alt="Empfang – Hausarztpraxis Zürich-Altstetten"
               width={900}
               height={320}
               loading="lazy"
-              style={{ width: '100%', height: 'auto', maxHeight: 300, objectFit: 'cover', display: 'block' }}
+              className="servicePraxisImg"
             />
-            <div style={{ padding: '8px 16px', background: '#f8fafc', fontSize: '13px', color: 'var(--text-light)', textAlign: 'center', fontStyle: 'italic' }}>
-              Praxisräumlichkeiten der Hausarztpraxis Zürich Altstetten – Moderne Grundversorgung nahe Bahnhof Altstetten.
-            </div>
-          </div>
+          )}
 
           {/* Internal links to other service pages */}
-          {relatedServices.length > 0 && (
-            <div className="otherServicesSection">
-              <h3>Weitere medizinische Leistungen in Zürich Altstetten</h3>
-              <div className="otherServicesGrid">
-                {relatedServices.map((s) => (
-                  <Link key={s.slug} href={`/leistungen/${s.slug}`} className="otherServiceCard">
-                    <h4>{s.title}</h4>
-                    <p>{s.short}</p>
-                  </Link>
-                ))}
-              </div>
+          <section className="otherServicesSection">
+            <h2>Weitere medizinische Leistungen in Zürich-Altstetten</h2>
+            <div className="otherServicesGrid">
+              {getServices(relatedSlugs).map((s) => (
+                <Link key={s.slug} href={s.href} className="otherServiceCard">
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </Link>
+              ))}
+              {articlesFor(slug).map((a) => (
+                <Link key={a.slug} href={`/ratgeber/${a.slug}`} className="otherServiceCard">
+                  <h3>Ratgeber: {a.title}</h3>
+                  <p>{a.intro}</p>
+                </Link>
+              ))}
             </div>
-          )}
+          </section>
         </div>
       </main>
+      <FooterClient />
+    </>
   );
 }

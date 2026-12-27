@@ -45,6 +45,19 @@
   /* Fonts */
   --f-head: var(--font-playfair-display), Georgia, serif;
   --f-body: var(--font-source-sans-3), system-ui, sans-serif;
+
+  /* Page widths: whole page, team, and pages or lists that are mostly text */
+  --page-width: 1240px;
+  --page-width-mid: 1000px;
+  --page-width-text: 900px;
+}
+
+@media (min-width: 1360px) {
+  :root {
+    --page-width: min(1600px, 90vw);
+    --page-width-mid: min(1320px, 78vw);
+    --page-width-text: min(1120px, 70vw);
+  }
 }
 
 *,
