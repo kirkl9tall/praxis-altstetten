@@ -404,26 +404,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
   const prpSchema = {
     '@context': 'https://schema.org',
     '@type': 'MedicalClinic',
-    'name': 'Hausarztpraxis Zürich Altstetten – PRP-Therapie & Longevity Zentrum',
-    'url': 'https://praxis-altstetten.ch/#naturmedizin',
-    'telephone': '+41 44 244 09 99',
-    'image': 'https://praxis-altstetten.ch/images/og-image.webp',
-    'priceRange': 'CHF',
-    'openingHoursSpecification': [
-      {
-        '@type': 'OpeningHoursSpecification',
-        'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        'opens': '08:30',
-        'closes': '18:00'
-      }
-    ],
-    'address': {
-      '@type': 'PostalAddress',
-      'streetAddress': 'Badenerstrasse 621',
-      'addressLocality': 'Zürich Altstetten',
-      'postalCode': '8048',
-      'addressCountry': 'CH'
-    },
+    '@id': 'https://praxis-altstetten.ch/#clinic',
     'medicalService': [
       {
         '@type': 'MedicalTherapy',
@@ -648,7 +629,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
           </button>
         </div>
 
-        <p style={{ textAlign: 'center', fontSize: 12.5, color: '#64748B', maxWidth: 880, margin: '32px auto 0', lineHeight: 1.6 }}>
+        <p style={{ textAlign: 'center', fontSize: 12.5, color: 'var(--text-light)', maxWidth: 880, margin: '32px auto 0', lineHeight: 1.6 }}>
           <em>Medizinischer Hinweis: Die hier aufgeführten regenerativen und komplementärmedizinischen Verfahren (u.a. PRP, Vitalstoff- und Longevity-Infusionen) verstehen sich als individuelle, ergänzende Massnahmen und stellen keine Heilversprechen dar. Sie ersetzen bei akuten oder schwerwiegenden Erkrankungen keine schulmedizinische Diagnostik und leitliniengerechte Therapie.</em>
         </p>
       </div>
@@ -694,7 +675,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
           border: 1px solid #C7E2F3;
           font-size: 12.5px;
           font-weight: 700;
-          color: var(--teal-light, #1a7caf);
+          color: var(--teal-text);
           text-transform: uppercase;
           letter-spacing: 0.8px;
           margin-bottom: 16px;
@@ -771,7 +752,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
         }
 
         .prpFilterActive {
-          background: linear-gradient(135deg, var(--teal-dark, #15366C), var(--teal-light, #1a7caf)) !important;
+          background: linear-gradient(135deg, var(--teal-text), #1A6E73) !important;
           color: #FFFFFF !important;
           border-color: transparent !important;
           box-shadow: 0 6px 16px rgba(26, 124, 175, 0.3) !important;
@@ -878,7 +859,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
 
         .prpBadge_defense {
           background: #FFF4E8;
-          color: #C05621;
+          color: #A9481A;
           border: 1px solid #FEE2CA;
         }
 
@@ -902,7 +883,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
           font-family: var(--f-head, serif);
           font-size: 17px;
           font-weight: 800;
-          color: var(--teal-dark, #15366C);
+          color: var(--teal-text);
           background: #EBF5FC;
           padding: 4px 12px;
           border-radius: 12px;
@@ -955,7 +936,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
         .prpCardSubtitle {
           font-size: 12.5px;
           font-weight: 600;
-          color: var(--teal-light, #1a7caf);
+          color: var(--teal-text);
           line-height: 1.4;
           margin: 0;
         }
@@ -1034,7 +1015,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
         }
 
         .prpCheckIcon {
-          color: var(--accent-green, #229E54);
+          color: #16733B;
           font-weight: 900;
           font-size: 13px;
           line-height: 1.3;
@@ -1063,7 +1044,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
 
         .prpNoteText {
           font-size: 12px;
-          color: #718aa6;
+          color: #526f90;
           font-weight: 500;
         }
 
@@ -1074,7 +1055,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
           gap: 7px;
           padding: 9px 18px;
           border-radius: 8px;
-          background: var(--teal-dark, #15366C);
+          background: #1A6E73;
           color: #FFFFFF;
           font-size: 13.5px;
           font-weight: 700;
@@ -1084,7 +1065,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
         }
 
         .prpCardBtn:hover {
-          background: var(--teal-light, #1a7caf);
+          background: #155a5e;
           transform: translateY(-1px);
           box-shadow: 0 5px 12px rgba(26, 124, 175, 0.3);
         }
@@ -1095,7 +1076,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
         }
 
         .prpCardBtnStar:hover {
-          background: linear-gradient(135deg, #1a7caf, #229E54) !important;
+          background: linear-gradient(135deg, #15366C, #16733B) !important;
           transform: translateY(-2px);
           box-shadow: 0 6px 16px rgba(26, 124, 175, 0.45) !important;
         }
@@ -1121,7 +1102,7 @@ export default function PrpLongevitySection({ onOpenModal }) {
           font-weight: 700;
           border-radius: 8px;
           background: #FFFFFF;
-          color: var(--teal-dark, #15366C);
+          color: var(--teal-text);
           border: 1.5px solid #C4DFF2;
           cursor: pointer;
           transition: all 0.25s ease;
@@ -1144,8 +1125,8 @@ export default function PrpLongevitySection({ onOpenModal }) {
           font-weight: 700;
           border-radius: 8px;
           background: #FFFFFF;
-          color: var(--teal-light, #1a7caf);
-          border: 1.5px solid var(--teal-light, #1a7caf);
+          color: var(--teal-text);
+          border: 1.5px solid var(--teal-text);
           cursor: pointer;
           transition: all 0.25s ease;
         }

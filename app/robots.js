@@ -1,5 +1,5 @@
 /**
- * Robots.txt Generator – Hausarztpraxis Zürich Altstetten
+ * Robots.txt Generator – Hausarztpraxis Zürich-Altstetten
  * 
  * @see https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots
  */

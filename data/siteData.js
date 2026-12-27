@@ -1,187 +1,66 @@
+import { getService } from './services';
+
 /* ══════════════════════════════════════════════
-   Hausarztpraxis Zürich Altstetten – Site Data
+   Hausarztpraxis Zürich-Altstetten – Site Data
    ══════════════════════════════════════════════ */
 
 export const SITE = {
-  name: "Hausarztpraxis Zürich Altstetten",
-  shortName: "Praxis Altstetten",
+  name: "Hausarztpraxis Zürich-Altstetten",
   bookingUrl: "https://app.arzt-direkt.de/hausarztpraxis-zuerich/booking",
-  phone: "044 - 244 09 99",
+  phone: "044 244 09 99",
   phoneTel: "0442440999",
   email: "praxis-altstetten@hin.ch",
-  address: "Badenerstrasse 621, CH-8048 Zürich",
+  address: "Badenerstrasse 621, 8048 Zürich",
   addressStreet: "Badenerstrasse 621",
-  addressCity: "CH-8048 Zürich",
-  hours: "Mo – Fr: 08:30–13:00 & 14:00–18:00 | Sa: nach Vereinbarung | So: geschlossen",
+  addressCity: "8048 Zürich",
+  // Kept from the previous website
+  directions: ["Tram 2 (Kappeli)", "Barrierefreie Praxis"],
+  hours: "Mo–Fr 08:30–13:00 und 14:00–18:00 · Sa nach Vereinbarung · Sprechstunde nur mit Termin",
   facebook: "https://www.facebook.com/profile.php?id=61561645107988",
   instagram: "https://www.instagram.com/praxenjerumed/",
   googleReview: "https://g.page/r/CfUEGEV0luM_EBM/review",
   mapEmbed: "https://maps.google.com/maps?q=Badenerstrasse%20621,%208048%20Z%C3%BCrich&t=&z=15&ie=UTF8&iwloc=&output=embed",
   mapsLink: "https://maps.google.com/?q=Badenerstrasse+621+8048+Zürich",
   logoUrl: "/images/logo.webp",
-  praxisPhotos: [
-    { src: "/images/praxis/1x.webp", alt: "Empfang der Praxis" },
-    { src: "/images/praxis/3x.webp", alt: "Behandlungsraum" },
-    { src: "/images/praxis/4x.webp", alt: "Praxislabor" },
-    { src: "/images/praxis/5x.webp", alt: "Raum für Kleinchirurgie" },
-    { src: "/images/praxis/6x.webp", alt: "Eingriffsraum" },
-  ],
 };
-
-export const SERVICES = [
-  {
-    slug: "herzuntersuchung",
-    title: "Herzuntersuchung",
-    img: "/images/services/Herzuntersuchung.webp",
-    short: "Umfassende kardiologische Diagnostik mit EKG.",
-    metaDesc: "Kardiologische Diagnostik in Zürich Altstetten: Ruhe- & Langzeit-EKG, Herz-Kreislauf-Check & Notfall-Biomarker an der Badenerstrasse 621. Jetzt Termin buchen!",
-    full: "Umfassende kardiologische Diagnostik mit modernsten EKG-Geräten für Ihre Herzgesundheit. Wir führen Ruhe-EKGs und Langzeit-EKGs durch, um Herzrhythmusstörungen und andere kardiale Auffälligkeiten frühzeitig zu erkennen. Bei Bedarf überweisen wir Sie an spezialisierte Kardiologen in der Region.",
-  },
-  {
-    slug: "lungenuntersuchungen",
-    title: "Lungenuntersuchungen",
-    img: "/images/services/Lungenuntersuchungen.webp",
-    short: "Spirometrie und Lungenfunktionstests.",
-    metaDesc: "Lungenfunktionstest & Spirometrie in Zürich Altstetten. Präzise Diagnostik bei Asthma, Husten & Atemnot an der Badenerstrasse 621. Jetzt Termin vereinbaren!",
-    full: "Spirometrie und Lungenfunktionstests für eine präzise Diagnose Ihrer Atemwege. Ob Asthma, COPD oder andere Lungenerkrankungen – wir klären Ihre Beschwerden sorgfältig ab. Unsere modernen Spirometriesysteme ermöglichen schnelle und zuverlässige Messungen direkt in unserer Praxis.",
-  },
-  {
-    slug: "roentgenuntersuchung",
-    title: "Röntgenabklärung & Bildgebung",
-    img: "/images/services/Röntgenuntersuchung.webp",
-    short: "Hausärztliche Abklärung & Zuweisung zur Radiologie.",
-    metaDesc: "Röntgenabklärung & Bildgebung in Zürich Altstetten: Sorgfältige Indikationsstellung und koordinierte Zuweisung an Partnerspitäler und Radiologiezentren.",
-    full: "Hausärztliche Erstabklärung bei Verdacht auf Frakturen, Gelenk- oder Lungenerkrankungen. Wir koordinieren die rasche und unkomplizierte Bildgebung bei spezialisierten radiologischen Partnerinstituten in unmittelbarer Praxisnähe.",
-  },
-  {
-    slug: "verkehrsmedizin",
-    title: "Verkehrsmedizin (Stufen 1–3)",
-    img: "/images/services/Fahreignungsabklärung.webp",
-    short: "Behördlich anerkannte Fahreignungsabklärung Stufen 1 bis 3.",
-    metaDesc: "Verkehrsmedizinische Kontrolluntersuchungen Stufen 1, 2 & 3 in Zürich Altstetten (StVA). Dr. Abuawad & Dr. Rodriguez. Jetzt online buchen!",
-    full: "Behördlich anerkannte verkehrsmedizinische Kontrolluntersuchungen der Stufen 1, 2 und 3 nach den Richtlinien des Strassenverkehrsamtes (StVA). Schnell, gründlich und unkompliziert für Senioren, Berufschauffeure und bei behördlichen Auflagen.",
-  },
-  {
-    slug: "ohrenspuelung",
-    title: "Ohrenspülung",
-    img: "/images/services/Ohrenspülung.webp",
-    short: "Professionelle Ohrenreinigung und -spülung.",
-    metaDesc: "Professionelle Ohrenspülung in Zürich Altstetten: Sanfte Cerumen-Entfernung bei verstopftem Ohr & Hörminderung. Sofortige Hilfe an der Badenerstrasse 621.",
-    full: "Professionelle Ohrenreinigung und -spülung für besseres Hören und Wohlbefinden. Verstopfte Gehörgänge durch Cerumen (Ohrenschmalz) können zu Hörminderung und Beschwerden führen. Wir entfernen Cerumen schonend und effektiv, sodass Sie sofort wieder besser hören können.",
-  },
-  {
-    slug: "vorsorge-checkup",
-    title: "Vorsorge & Check-up",
-    img: "/images/services/Weitere Untersuchungen.webp",
-    short: "Gesundheitschecks und Vorsorgeuntersuchungen.",
-    metaDesc: "Vorsorge-Checkup in Zürich Altstetten: Ganzheitliche Gesundheitsuntersuchung, Herz-Kreislauf-Screening & Krebsfrüherkennung. Sichern Sie jetzt Ihre Vorsorge!",
-    full: "Umfassende Vorsorgeuntersuchungen und Gesundheitschecks für Ihre langfristige Gesundheit. Wir bieten individuelle Check-ups, reisemedizinische Beratung, Ernährungsberatung und gezielte Früherkennung von Risikofaktoren.",
-  },
-  {
-    slug: "eiseninfusion-labor",
-    title: "Eisenzentrum & Eiseninfusion",
-    img: "/images/services/Eiseninfusion.webp",
-    short: "Umfassende Labordiagnostik und Eiseninfusionen bei Mangelerscheinungen.",
-    metaDesc: "Eisenzentrum & Eiseninfusion in Zürich Altstetten: Gezielte Diagnostik & intravenöse Ferritin-Therapie bei Erschöpfung. KVG-anerkannt an der Badenerstr. 621.",
-    full: "Eisenzentrum & Eiseninfusion in Zürich Altstetten. Ein Eisenmangel führt oft zu chronischer Müdigkeit, Konzentrationsschwäche und Leistungsabfall. In unserem praxiseigenen Labor bestimmen wir sofort Ihre Ferritin- und Blutwerte und führen anschliessend massgeschneiderte Eiseninfusionen durch, um Ihre Speicher sicher und nachhaltig aufzufüllen.",
-  },
-  {
-    slug: "labor",
-    title: "Labor",
-    img: "/images/services/Labor.webp",
-    short: "Modernste Laborgeräte für schnelle Analysen.",
-    metaDesc: "Praxiseigenes Sofortlabor in Zürich Altstetten: Blutbild, CRP, Troponin & Stoffwechselwerte in wenigen Minuten ausgewertet. KVG-anerkannt. Jetzt Termin buchen!",
-    full: "Modernste Laborgeräte für schnelle Ergebnisse und umfassende Analysen. Unser Praxislabor deckt ein breites Spektrum an Laboruntersuchungen ab: von Blutbild und Entzündungswerten bis zu Stoffwechsel- und Schilddrüsenparametern. Viele Ergebnisse liegen innerhalb weniger Minuten vor.",
-  },
-  {
-    slug: "therapien",
-    title: "Therapien",
-    img: "/images/services/Therapien-Behandlung.webp",
-    short: "Infusionstherapien, Impfungen und individuelle Behandlungen.",
-    metaDesc: "Ganzheitliche Therapien in Zürich Altstetten: Infusionen, Wundversorgung, Impfberatung und Schmerztherapie an der Badenerstrasse 621. Jetzt beraten lassen!",
-    full: "Unser therapeutisches Angebot umfasst Infusionstherapien (Eisen, Vitamine), Impfberatungen, Reisemedizin, Wundversorgung und kleinchirurgische Eingriffe. Wir erstellen für Sie einen individuellen Therapieplan, der auf Ihre Bedürfnisse abgestimmt ist.",
-  },
-  {
-    slug: "hauseigene-apotheke",
-    title: "Hauseigene Apotheke",
-    img: "/images/services/Hauseigene Apotheke.webp",
-    short: "Direkte Medikamentenabgabe vor Ort für maximale Bequemlichkeit.",
-    metaDesc: "Praxisapotheke in Zürich Altstetten: Ärztlich verordnete Medikamente direkt mitnehmen oder bequem per Telefon & E-Mail vorbestellen.",
-    full: "Dank der im Kanton Zürich zugelassenen ärztlichen Selbstdispensation verfügt unsere Praxis an der Badenerstrasse 621 über eine vollwertige praxiseigene Apotheke. Sie erhalten Ihre verordneten Medikamente direkt nach der Konsultation vor Ort. Wiederholungsrezepte und Dauermedikation können Sie bequem telefonisch oder per E-Mail vorbestellen.",
-  },
-  {
-    slug: "akutsprechstunde",
-    title: "Akutsprechstunde (nach Termin)",
-    img: "/images/services/Notfall-Akutversorgung.webp",
-    short: "Dringliche Konsultationen nach Voranmeldung in Zürich Altstetten.",
-    metaDesc: "Akutsprechstunde in Zürich Altstetten an der Badenerstrasse 621 (Tram 2 Kappeli). Dringliche Termine nach Voranmeldung. Keine offene Walk-in-Notfallstation.",
-    full: "Termin-Akutsprechstunde in Zürich Altstetten: Bei plötzlich auftretenden Beschwerden, Infekten oder Schnittverletzungen bieten wir Ihnen zeitnahe Termine nach telefonischer Vorankündigung oder Online-Buchung. Bitte beachten Sie: Wir sind eine Hausarztpraxis mit Terminvereinbarung und keine offene Walk-in-Notfallstation.",
-  },
-];
 
 export const TEAM = [
   {
     slug: "dr-saskia-rodriguez",
     name: "Dr. med. (RO) Saskia Rodriguez",
     role: "Praktische Ärztin",
-    roleDetail: "Allgemeinmedizin Leitung Jerumed",
+    roleDetail: "Leitung Jerumed",
     initials: "SR",
     photo: "/images/team/Dr. Saskia.webp",
-    bio: "Dr. med. Saskia Rodriguez ist diplomierte Ärztin für Allgemeinmedizin mit MEBEKO-Anerkennung. Sie legt besonderen Wert auf eine ganzheitliche, einfühlsame Grundversorgung, Frauengesundheit und Prävention. Sie betreut Patientinnen und Patienten mehrsprachig auf Deutsch, Spanisch, Englisch, Französisch und Rumänisch.",
-    qualifications: [
-      "Staatsexamen und ärztliche Approbation in Rumänien",
-      "Anerkennung des Arztdiploms in der Schweiz (MEBEKO)",
-      "Umfassende klinische Erfahrung in der Allgemeinmedizin",
-      "Besonderes Interesse an Frauengesundheit und Prävention"
-    ],
+    bio: "Dr. med. (RO) Saskia Rodriguez ist Praktische Ärztin mit eidgenössischem Weiterbildungstitel und leitet gemeinsam mit Awad Abuawad die Praxen Jerumed. Ihr Staatsexamen hat sie 2015 in Rumänien abgelegt; es ist seit 2017 in der Schweiz anerkannt. Sie besitzt zudem den Fähigkeitsausweis Praxislabor (KHM). Sie betreut Patientinnen und Patienten jeden Alters – bei akuten Beschwerden, chronischen Krankheiten und in der Vorsorge. Sprachen: Deutsch, Spanisch, Englisch, Französisch, Rumänisch.",
     languages: "Deutsch, Spanisch, Englisch, Französisch, Rumänisch",
   },
   {
     slug: "dipl-arzt-awad-abuawad",
     name: "Dipl. Arzt Awad Abuawad",
     role: "Praktischer Arzt",
-    roleDetail: "Allgemeinmedizin FMH Leitung Jerumed",
+    roleDetail: "Leitung Jerumed",
     initials: "AA",
     photo: "/images/team/Dr. Awad.webp",
-    bio: "Dipl. Arzt Awad Abuawad ist Arzt für Allgemeinmedizin und leitet die Hausarztpraxis Zürich Altstetten seit über 20 Jahren. Er betreut Patientinnen und Patienten aller Altersgruppen mit Schwerpunkt auf ganzheitlicher Grundversorgung und persönlicher Arzt-Patienten-Beziehung.",
-    qualifications: [
-      "Staatsexamen und Approbation als Arzt",
-      "Über 20 Jahre klinische Erfahrung in der Grundversorgung",
-      "Gründer und ärztlicher Leiter Jerumed Praxis Altstetten",
-      "Schwerpunkte: Innere Medizin, Notfallmedizin, Präventivmedizin"
-    ],
+    bio: "Awad Abuawad ist Praktischer Arzt mit eidgenössischem Weiterbildungstitel und leitet gemeinsam mit Dr. med. (RO) Saskia Rodriguez die Praxen Jerumed. Sein Staatsexamen hat er 2014 in Deutschland abgelegt; es ist seit 2016 in der Schweiz anerkannt. Er besitzt zudem den Fähigkeitsausweis Praxislabor (KHM). Als Hausarzt ist er erste Anlaufstelle bei akuten und chronischen Beschwerden, in der Vorsorge und bei der Koordination mit Fachärztinnen und Fachärzten. Sprachen: Deutsch, Arabisch.",
     languages: "Deutsch, Arabisch",
   },
   {
     slug: "dr-amin-zahran",
-    name: "Dr.med. Amin Zahran",
+    name: "Dr. med. Amin Zahran",
     role: "Facharzt für Allgemeine Innere Medizin",
-    roleDetail: "Allgemeine Innere Medizin FMH Lehrarzt",
     initials: "AZ",
     photo: "/images/team/Dr.-Amin-Zahran.webp",
-    bio: "Dr.med. Amin Zahran ist Facharzt für Allgemeine Innere Medizin und anerkannter FMH-Lehrarzt mit langjähriger Spital- und Praxiserfahrung in der Schweiz. Er steht für eine fundierte internistische Diagnostik, leitliniengerechte Betreuung chronischer Erkrankungen und einfühlsame Betreuung auf Deutsch und Arabisch.",
-    qualifications: [
-      "Facharzt für Allgemeine Innere Medizin FMH",
-      "Akkreditierter FMH-Lehrarzt für Allgemeine Innere Medizin",
-      "Langjährige Erfahrung an Schweizer Akutspitälern",
-      "Schwerpunkte: Innere Medizin, Akutdiagnostik, Prävention"
-    ],
+    bio: "Dr. med. Amin Zahran ist Facharzt für Allgemeine Innere Medizin mit eidgenössischem Facharzttitel seit 2004 und besitzt den Fähigkeitsausweis Praxislabor (KHM). In der Sprechstunde betreut er Erwachsene umfassend – von akuten Beschwerden über chronische Krankheiten bis zur Vorsorge. Sprachen: Deutsch, Arabisch.",
     languages: "Deutsch, Arabisch",
   },
   {
     slug: "pd-dr-mohammad-kassar",
-    name: "Dr. med. Mohammad Kassar",
-    role: "Facharzt Kardiologie",
-    roleDetail: "FMH Facharzt Allgemein Innere Medizin & Kardiologie",
+    name: "PD Dr. med. Mohammad Kassar",
+    role: "Facharzt für Kardiologie, Privatdozent",
     initials: "MK",
-    photo: "/images/team/Dr Mohamed Kassar.webp",
-    bio: "Dr. med. Mohammad Kassar ist Facharzt für Kardiologie sowie Facharzt für Allgemeine Innere Medizin FMH. Er verbindet moderne Kardiologie und internistische Spitzenmedizin bei Herz-Kreislauf-Erkrankungen, Bluthochdruck und Rhythmusstörungen mit engagierter hausärztlicher Patientenbetreuung auf Deutsch, Arabisch und Englisch.",
-    qualifications: [
-      "Facharzt für Kardiologie FMH",
-      "Facharzt für Allgemeine Innere Medizin FMH",
-      "Langjährige universitäre und klinische Kardiologie-Expertise",
-      "Schwerpunkte: Herz-Kreislauf-Check, EKG, Kardiologie"
-    ],
+    photo: "/images/team/dr-mohammad-kassar.webp",
+    bio: "PD Dr. med. Mohammad Kassar ist Facharzt für Kardiologie (eidgenössischer Facharzttitel 2023) und Privatdozent. Sein Staatsexamen hat er 2015 in Deutschland abgelegt; es ist seit 2017 in der Schweiz anerkannt. In seiner Sprechstunde klärt er Herzbeschwerden ab – zum Beispiel Brustschmerzen, Herzrhythmusstörungen, Atemnot oder Bluthochdruck – und berät zur Vorbeugung von Herz-Kreislauf-Krankheiten. Sprachen: Deutsch, Arabisch, Englisch.",
     languages: "Deutsch, Arabisch, Englisch",
   },
   {
@@ -191,43 +70,18 @@ export const TEAM = [
     roleDetail: "Urologische Fachsprechstunde (nach Vereinbarung)",
     initials: "JA",
     photo: "/images/team/Dr.-med.-Jamil-Alsaaydeh.webp",
-    bio: "Dr. med. Jamil Alsaaydeh ist Facharzt für Urologie mit langjähriger klinischer Praxiserfahrung. An der Badenerstrasse 621 bietet er urologische Fachdiagnostik, Vorsorgeuntersuchungen (Prostata, Blase) und Männergesundheit in diskreter und moderner Atmosphäre auf Deutsch, Arabisch, Englisch und Russisch an.",
-    qualifications: [
-      "Facharzt für Urologie",
-      "Langjährige operative und ambulante Klinikerfahrung",
-      "Schwerpunkte: Männergesundheit, Vorsorge, Blasenleiden"
-    ],
-    languages: "Deutsch, Arabisch, Englisch, Russisch",
+    bio: "Dr. med. Jamil Alsaaydeh ist Facharzt für Urologie FMH. Er studierte Medizin in Charkiw (Ukraine), wo er 2006 promovierte, und war als Oberarzt und Belegarzt tätig. Seine Schwerpunkte sind Andrologie, Kinderurologie sowie die Urologie der Frau und die funktionelle Urologie; zudem hat er Erfahrung in der medikamentösen Tumortherapie. Er hat sich unter anderem in Urodynamik, Uro-Sonographie und Sexualmedizin weitergebildet. Sprachen: Deutsch, Englisch, Russisch, Arabisch.",
+    languages: "Deutsch, Englisch, Russisch, Arabisch",
   },
   {
     slug: "dr-christos-bachtsetzis",
     name: "Dr. med. (CY) Christos Sergios Bachtsetzis",
-    role: "Allgemeinmedizin & Longevity-Medizin",
-    roleDetail: "Spezialisierung in Longevity- & Präventionsmedizin",
+    role: "Arzt – Prävention & Longevity-Medizin",
     initials: "CB",
-    photo: "/images/team/Dr. Chris.webp",
-    bio: "Dr. med. (CY) Christos Sergios Bachtsetzis ist ein international ausgebildeter Mediziner mit Schwerpunkt auf Allgemeinmedizin, Prävention und Longevity-Konzepte. Mit fundierter Berufserfahrung verbindet er evidenzbasierte Grundversorgung mit innovativen Ansätzen aus Biohacking, IV-Infusionen und zellulärer Vitalitätsoptimierung.",
-    qualifications: [
-      "Allgemeinmedizin & klinische Grundversorgung",
-      "Weiterbildung in Langlebigkeits- und Präventionsmedizin",
-      "Schwerpunkte: IV-Infusionen, Longevity, Stressregulation"
-    ],
+    photo: "/images/team/dr-christos-bachtsetzis.webp",
+    bio: "Dr. med. (CY) Christos Sergios Bachtsetzis ist Arzt mit Schwerpunkt Prävention und Longevity-Medizin. Sein ärztliches Diplom hat er 2021 in Zypern erworben; es ist seit Dezember 2021 in der Schweiz anerkannt. Er begleitet Patientinnen und Patienten bei Vorsorge, Lebensstil und gesundem Älterwerden und betreut die Longevity-Sprechstunde. Sprachen: Deutsch, Englisch, Griechisch.",
     languages: "Deutsch, Englisch, Griechisch",
   },
-];
-
-export const FOOTER_SERVICES = [
-  { label: "Herzuntersuchung", slug: "herzuntersuchung" },
-  { label: "Lungenuntersuchungen", slug: "lungenuntersuchungen" },
-  { label: "Röntgenabklärung", slug: "roentgenuntersuchung" },
-  { label: "Verkehrsmedizin (Stufen 1–3)", slug: "verkehrsmedizin" },
-  { label: "Ohrenspülung", slug: "ohrenspuelung" },
-  { label: "Vorsorge & Check-up", slug: "vorsorge-checkup" },
-  { label: "Eisenzentrum Zürich", slug: "eiseninfusion-labor" },
-  { label: "Laboranalysen", slug: "labor" },
-  { label: "Therapien", slug: "therapien" },
-  { label: "Hauseigene Apotheke", slug: "hauseigene-apotheke" },
-  { label: "Akutsprechstunde (nach Termin)", slug: "akutsprechstunde" },
 ];
 
 export const FOOTER_PARTNERS = [
@@ -248,14 +102,24 @@ export const NAV_LINKS = [
   { label: "Leistungen", id: "services" },
   { label: "Über uns", id: "about" },
   { label: "Team", id: "team" },
+  { label: "Ratgeber", id: "ratgeber" },
   { label: "Kontakt", id: "contact" },
 ];
 
+/* Address of a menu item. On the homepage it leads to the section, elsewhere
+   "Leistungen" opens its own page and the others open the homepage section. */
+export function navHref(id, pathname) {
+  if (id === 'hero') return '/';
+  if (id === 'ratgeber') return '/ratgeber';
+  if (id === 'services' && pathname !== '/') return '/leistungen';
+  return `/#${id}`;
+}
+
 export const FEATURES = [
   { label: "Präzise Diagnostik", sub: "Modernste Technik", iconKey: "diagnostik", desc: "Mittels modernem internem Labor, EKG und Spirometrie sichern wir eine schnelle und fundierte Befunderhebung direkt vor Ort." },
-  { label: "Internes Labor", sub: "Schnelle Befunde", iconKey: "labor", desc: "Umfassende Blut- und Urinwerte werten wir direkt in der Praxis aus – für verlässliche Ergebnisse in wenigen Minuten." },
-  { label: "Hauseigene Apotheke", sub: "Direkt vor Ort", iconKey: "apotheke", desc: "Beziehen Sie Ihre verordneten Medikamente direkt bei uns oder bestellen Sie diese bequem via Telefon und E-Mail vor." },
-  { label: "Ganzheitliche Prävention", sub: "Vorsorge & Beratung", iconKey: "praevention", desc: "Mit maßgeschneiderten Vorsorgeuntersuchungen und persönlicher Beratung schützen wir proaktiv Ihre Gesundheit und Ihr Wohlbefinden." },
+  { label: getService("labor").title, sub: "Schnelle Befunde", iconKey: "labor", desc: "Umfassende Blut- und Urinwerte werten wir direkt in der Praxis aus – viele Resultate liegen noch während der Konsultation vor." },
+  { label: getService("hauseigene-apotheke").title, sub: "Direkt vor Ort", iconKey: "apotheke", desc: "Verordnete Medikamente erhalten Sie in der Regel direkt aus unserer Praxisapotheke, ohne Umweg über eine Apotheke." },
+  { label: "Ganzheitliche Prävention", sub: "Vorsorge & Beratung", iconKey: "praevention", desc: "Mit massgeschneiderten Vorsorgeuntersuchungen und persönlicher Beratung schützen wir proaktiv Ihre Gesundheit und Ihr Wohlbefinden." },
 ];
 export const NATURMEDIZIN = [
   { title: "Vitamin-C-Hochdosis IV", desc: "Stärkt das Immunsystem, wirkt antioxidativ und unterstützt bei Infektanfälligkeit und chronischer Erschöpfung.", price: "ab CHF 250" },

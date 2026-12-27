@@ -20,57 +20,6 @@ import FaqSection from '@/components/FaqSection';
 import ContactSection from '@/components/ContactSection';
 import FooterClient from '@/components/FooterClient';
 
-/* ── Handcrafted Clinical Icons for SEO Hub ── */
-function AcuteCareIcon({ size = 26 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--teal-dark)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="M8 12h2l1.5-3.5 2 7 1.5-3.5h2" stroke="var(--accent-green)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function LocationTransitIcon({ size = 26 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--teal-dark)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-      <circle cx="12" cy="10" r="3.2" fill="var(--teal-pale)" stroke="var(--teal-mid)" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function DiagnostikIcon({ size = 26 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--teal-dark)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" />
-    </svg>
-  );
-}
-
-function MultilingualTeamIcon({ size = 26 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--teal-dark)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      <path d="M19 8v5M21.5 10.5h-5" stroke="var(--accent-green)" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/* ── Section Title ── */
-function SectionTitle({ sub, title, light, green }) {
-  return (
-    <div className="sectionTitle">
-      <p className={`sectionSub ${light ? 'sectionSubLight' : ''} ${green ? 'sectionSubGreen' : ''}`}>{sub}</p>
-      <h2 className={`sectionH2 ${light ? 'sectionH2Light' : ''} ${green ? 'sectionH2Green' : ''}`}>{title}</h2>
-      <div className={`sectionLine ${green ? 'sectionLineGreen' : ''}`} />
-    </div>
-  );
-}
-
-
 const FEATURE_ICONS = {
   diagnostik: Stethoscope,
   labor: Microscope,
@@ -100,7 +49,7 @@ export default function HomePage() {
       {/* ══════════ NAVBAR (Client Island) ══════════ */}
       <Navbar />
 
-      <main role="main">
+      <main id="main" tabIndex={-1}>
 
       {/* ══════════ HERO (Client Island) ══════════ */}
       <HeroSection />
@@ -128,48 +77,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ══════════ AERZTEZENTRUM & QUARTIERE ALTSTETTEN (SEO HUB) ══════════ */}
-      <section id="aerztezentrum" className="seoHub">
-        <div className="seoHubInner">
-          <SectionTitle sub="Medizinisches Zentrum & Hausarztpraxis" title="Ihr Ärztezentrum & Hausarzt in Zürich-Altstetten" />
-          <p style={{ textAlign: 'center', fontSize: 16, lineHeight: 1.8, color: 'var(--text-light)', maxWidth: 840, margin: '-24px auto 40px' }}>
-            Als engagierte Hausarztpraxis an der Badenerstrasse 621 bieten wir eine umfassende hausärztliche Grundversorgung sowie individuelle medizinische Betreuung für Patientinnen und Patienten aus Zürich Altstetten, Schlieren, Albisrieden und der gesamten Region.
-          </p>
-          <div className="seoGrid">
-            <FadeIn delay={0.05} className="seoFadeWrapper" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-              <div className="seoCard">
-                <div className="seoCardIcon"><AcuteCareIcon /></div>
-                <h3>Hausärztliche Grundversorgung & Schnelle Termine</h3>
-                <p>
-                  Bei akuten Beschwerden, Schmerzen oder Infekten bemühen wir uns stets um zeitnahe Termine und eine sorgfältige Erstversorgung. Kompetente medizinische Abklärung und verlässliche Betreuung in Zürich Altstetten.
-                </p>
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={0.1} className="seoFadeWrapper" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-              <div className="seoCard">
-                <div className="seoCardIcon"><DiagnostikIcon /></div>
-                <h3>Eisenzentrum & Infusionstherapie</h3>
-                <p>
-                  Gezielte Abklärung und wirksame intravenöse Eisentherapie (Eiseninfusionen) bei chronischer Müdigkeit, Erschöpfung und Ferritinmangel im praxiseigenen Eisenzentrum an der Badenerstrasse 621.
-                </p>
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={0.15} className="seoFadeWrapper" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-              <div className="seoCard">
-                <div className="seoCardIcon"><MultilingualTeamIcon /></div>
-                <h3>Mehrsprachiges Team & Neue Patienten</h3>
-                <p>
-                  Wir nehmen jederzeit neue Patientinnen und Patienten aller Krankenkassenmodelle auf (HMO, Hausarzt, freie Wahl). Unser Team berät Sie auf Deutsch, Englisch (English speaking doctor), Spanisch (médico español), Arabisch, Französisch und Rumänisch.
-                </p>
-              </div>
-            </FadeIn>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════ SERVICES (Client Island) ══════════ */}
+      {/* ══════════ SERVICES (Server-rendered) ══════════ */}
       <ServicesSection />
 
       {/* ══════════ NATURMEDIZIN (Client Island) ══════════ */}
@@ -219,7 +127,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ══════════ FAQ SECTION (Client Island) ══════════ */}
+      {/* ══════════ FAQ SECTION (Server-rendered) ══════════ */}
       <FaqSection />
 
       {/* ══════════ TEAM (Client Island) ══════════ */}
