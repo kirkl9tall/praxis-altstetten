@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { SITE, TEAM } from '@/data/siteData';
+import { GROUP_TEAM } from '@/data/groupTeam';
 import FadeIn from '@/components/FadeIn';
 import SectionTitle from '@/components/SectionTitle';
 import User from 'lucide-react/dist/esm/icons/user.mjs';
@@ -42,6 +43,23 @@ export default function TeamSection() {
             </FadeIn>
           ))}
         </div>
+        <FadeIn>
+          <div className="groupTeam">
+            <h3>Ärzteteam unserer weiteren Praxen</h3>
+            <p>Auch sie gehören zu den Praxen Jerumed. Ihre Sprechstunde findet am genannten Standort statt, nicht in Zürich-Altstetten.</p>
+            <ul className="groupTeamList" role="list">
+              {GROUP_TEAM.map((d) => (
+                <li key={d.url}>
+                  <span className="groupTeamInitials" aria-hidden="true">{d.initials}</span>
+                  <p>
+                    <a href={d.url} target="_blank" rel="noopener noreferrer">{d.name}</a>
+                    <span><strong>Sprechstunde in: {d.places}</strong></span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </FadeIn>
       </div>
     </section>
   );
