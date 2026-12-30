@@ -21,7 +21,7 @@ export default function FaqList({ items }) {
         <style>{'.faqList .faqWaiting{display:block}'}</style>
       </noscript>
       {items.map((faq, i) => (
-        <FadeIn key={faq.q} delay={(i % STEP) * 0.05} className={i < shown ? '' : 'faqWaiting'}>
+        <FadeIn key={faq.q} className={i < shown ? '' : 'faqWaiting'}>
           {/* Same name: only one answer is open at a time */}
           <details
             className="faqItem"

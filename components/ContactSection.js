@@ -20,7 +20,7 @@ export default function ContactSection() {
         <SectionTitle sub="Kontakt" title="So erreichen Sie uns" />
         <div className="contactGrid">
           {contacts.map((c, i) => (
-            <FadeIn key={i} delay={i * 0.1}>
+            <FadeIn key={i}>
               <a href={c.href} target="_blank" rel="noopener noreferrer" className="contactCard">
                 <div className="contactCardIcon">{c.icon}</div>
                 <div>
@@ -31,7 +31,7 @@ export default function ContactSection() {
             </FadeIn>
           ))}
         </div>
-        <FadeIn delay={0.2}>
+        <FadeIn>
           <MapEmbed src={SITE.mapEmbed} link={SITE.mapsLink}>
             <p><strong>{SITE.name}</strong></p>
             <p>{SITE.addressStreet}, {SITE.addressCity}</p>

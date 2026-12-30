@@ -3,6 +3,7 @@ import '@/styles/components.css';
 import JsonLd from '@/components/JsonLd';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import AnalyticsTracker from '@/components/AnalyticsTracker';
+import ScrollMotion from '@/components/ScrollMotion';
 import CookieConsent from '@/components/CookieConsent';
 import { SHARE_IMAGE } from '@/data/shareImage';
 
@@ -99,6 +100,7 @@ export default function RootLayout({ children }) {
         <JsonLd />
         {children}
         <StickyMobileCTA />
+        <ScrollMotion />
       </body>
     </html>
   );
