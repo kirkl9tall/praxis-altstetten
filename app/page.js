@@ -2,7 +2,7 @@ import { SITE, FEATURES } from '@/data/siteData';
 import Image from 'next/image';
 import {
   PhoneIcon, MailIcon, MapPinIcon, ClockIcon, CalendarIcon,
-  ArrowRightIcon, FacebookIcon, InstagramIcon, GoogleIcon,
+  FacebookIcon, InstagramIcon, GoogleIcon,
 } from '@/components/Icons';
 import FadeIn from '@/components/FadeIn';
 import Stethoscope from 'lucide-react/dist/esm/icons/stethoscope.mjs';
@@ -84,31 +84,17 @@ export default function HomePage() {
       <NaturmedizinSection />
 
       {/* ══════════ MED-ESTHEC BANNER (Server-rendered) ══════════ */}
-      <section className="medEsthec">
-        <div className="medEsthecInner">
-          <FadeIn className="medEsthecContent">
-            <div className="medEsthecLogoWrap">
-              <Image
-                src="/images/medesthec-logo.webp"
-                alt="Med-Esthec"
-                className="medEsthecLogo"
-                width={400}
-                height={120}
-                sizes="(max-width: 768px) 100vw, 400px"
-              />
-            </div>
-            <div className="medEsthecText">
-              <p className="medEsthecSub">Auch in unserer Praxis</p>
-              <h2 className="medEsthecTitle">Ästhetische Medizin</h2>
-              <p className="medEsthecDesc">
-                Hautverjüngung, Faltenbehandlung, PRP-Therapie und mehr — professionelle ästhetische Behandlungen direkt in unserer Praxis in Altstetten.
-              </p>
-              <a href="https://www.med-esthec.ch" target="_blank" rel="noopener noreferrer" className="btn btnMedEsthec">
-                Mehr über Med-Esthec erfahren <ArrowRightIcon />
-              </a>
-            </div>
-          </FadeIn>
-        </div>
+      <section className="partner" aria-labelledby="partner-title">
+        <FadeIn className="partnerCard">
+          <Image src="/images/medesthec-logo.webp" alt="Med-Esthec" width={132} height={132} sizes="132px" loading="lazy" />
+          <div>
+            <h2 id="partner-title">Ästhetische Medizin</h2>
+            <p>
+            Hautverjüngung, Faltenbehandlung, PRP-Therapie und mehr – professionelle ästhetische Behandlungen direkt in unserer Praxis in Altstetten.
+          </p>
+          </div>
+          <a href="https://www.med-esthec.ch/" target="_blank" rel="noopener noreferrer" className="btn">Zu Med-Esthec</a>
+        </FadeIn>
       </section>
 
       {/* ══════════ PREVENTION (Server-rendered) ══════════ */}
