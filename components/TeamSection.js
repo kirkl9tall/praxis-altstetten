@@ -16,7 +16,7 @@ export default function TeamSection() {
         </FadeIn>
         <div className="teamGrid">
           {TEAM.map((t, i) => (
-            <FadeIn key={t.slug || i} delay={i * 0.1}>
+            <FadeIn key={t.slug || i}>
               <Link href={`/aerzte/${t.slug}`} className="teamCard teamCardClickable" style={{ animationDelay: `-${i * 0.8}s` }}>
                 {t.photo ? (
                   <Image

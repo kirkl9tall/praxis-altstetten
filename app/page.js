@@ -61,7 +61,7 @@ export default function HomePage() {
             {FEATURES.map((f, i) => {
               const IconComponent = FEATURE_ICONS[f.iconKey];
               return (
-                <FadeIn key={i} delay={i * 0.1}>
+                <FadeIn key={i}>
                   <div className="featureCard">
                     <div className="featureEmoji" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', width: 52, height: 52, borderRadius: '50%', background: 'var(--teal-pale)' }}>
                       {IconComponent ? <IconComponent size={24} color="var(--teal-dark)" strokeWidth={2} /> : null}

@@ -3215,11 +3215,6 @@ button.footerLegal {
     scroll-behavior: auto;
   }
 
-  .fadeIn {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
 
   .teamCard {
     animation: none;
@@ -3913,3 +3908,7 @@ button.footerLegal {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Blocks that wait below the screen for their entrance (components/ScrollMotion.js) */
+[data-waiting] { opacity: 0; }
+@media print { [data-waiting] { opacity: 1; } }
