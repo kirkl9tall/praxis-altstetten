@@ -7,6 +7,15 @@ import FadeIn from '@/components/FadeIn';
 import SectionTitle from '@/components/SectionTitle';
 import User from 'lucide-react/dist/esm/icons/user.mjs';
 
+/* For colleagues without a photo */
+function PersonIcon() {
+  return (
+    <span className="groupTeamIcon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor"><circle cx="12" cy="8" r="4.2" /><path d="M3.8 21c0-4.6 3.6-7.6 8.2-7.6s8.2 3 8.2 7.6z" /></svg>
+    </span>
+  );
+}
+
 export default function TeamSection() {
   return (
     <section id="team" className="team">
@@ -46,11 +55,11 @@ export default function TeamSection() {
         <FadeIn>
           <div className="groupTeam">
             <h3>Ärzteteam unserer weiteren Praxen</h3>
-            <p>Auch sie gehören zu den Praxen Jerumed. Ihre Sprechstunde findet am genannten Standort statt, nicht in Zürich-Altstetten.</p>
+            <p>Auch sie gehört zu den Praxen Jerumed. Ihre Sprechstunde findet am genannten Standort statt, nicht in Zürich-Altstetten.</p>
             <ul className="groupTeamList" role="list">
               {GROUP_TEAM.map((d) => (
                 <li key={d.url}>
-                  <span className="groupTeamInitials" aria-hidden="true">{d.initials}</span>
+                  <PersonIcon />
                   <p>
                     <a href={d.url} target="_blank" rel="noopener noreferrer">{d.name}</a>
                     <span><strong>Sprechstunde in: {d.places}</strong></span>
