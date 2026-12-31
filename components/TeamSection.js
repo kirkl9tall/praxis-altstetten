@@ -3,18 +3,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { SITE, TEAM } from '@/data/siteData';
 import { GROUP_TEAM } from '@/data/groupTeam';
+import DoctorIcon from '@/components/DoctorIcon';
+import TeamFocus from '@/components/TeamFocus';
 import FadeIn from '@/components/FadeIn';
 import SectionTitle from '@/components/SectionTitle';
-import User from 'lucide-react/dist/esm/icons/user.mjs';
 
-/* For colleagues without a photo */
-function PersonIcon() {
-  return (
-    <span className="groupTeamIcon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor"><circle cx="12" cy="8" r="4.2" /><path d="M3.8 21c0-4.6 3.6-7.6 8.2-7.6s8.2 3 8.2 7.6z" /></svg>
-    </span>
-  );
-}
+/* The doctors of this practice first, then the colleagues of the other Praxen Jerumed */
+const WHOLE_TEAM = [
+  ...TEAM.map((t) => ({ ...t, href: `/aerzte/${t.slug}`, places: 'Zürich-Altstetten' })),
+  ...GROUP_TEAM.map((t) => ({ ...t, href: t.url })),
+];
 
 export default function TeamSection() {
   return (
@@ -22,12 +20,13 @@ export default function TeamSection() {
       <div className="teamInner">
         <SectionTitle sub="Unser Team" title="Wir sprechen Ihre Sprache in Zürich-Altstetten" />
         <FadeIn>
-          <p className="teamDesc">Unser Ärzteteam besteht aus erfahrenen und engagierten Ärztinnen und Ärzten, die sich mit Kompetenz und Menschlichkeit um Ihre Gesundheit kümmern.</p>
+          <p className="teamDesc">Unser Ärzteteam besteht aus erfahrenen und engagierten Ärztinnen und Ärzten, die sich mit Kompetenz und Menschlichkeit um Ihre Gesundheit kümmern. Bei jeder Person steht, wo ihre Sprechstunde stattfindet.</p>
         </FadeIn>
-        <div className="teamGrid">
-          {TEAM.map((t, i) => (
-            <FadeIn key={t.slug || i}>
-              <Link href={`/aerzte/${t.slug}`} className="teamCard teamCardClickable" style={{ animationDelay: `-${i * 0.8}s` }}>
+        <TeamFocus />
+        <div className="teamGrid teamAll">
+          {WHOLE_TEAM.map((t, i) => (
+            <FadeIn key={t.href}>
+              <Link href={t.href} {...(t.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="teamCard teamCardClickable" style={{ animationDelay: `-${i * 0.8}s` }}>
                 {t.photo ? (
                   <Image
                     src={t.photo}
@@ -39,36 +38,18 @@ export default function TeamSection() {
                     style={{ objectFit: 'cover', objectPosition: 'top center' }}
                   />
                 ) : (
-                  <div className="teamAvatar">
-                    <User size={110} strokeWidth={1.5} color="var(--teal-dark)" />
-                  </div>
+                  <span className="teamPhoto teamIcon"><DoctorIcon /></span>
                 )}
                 <h3>{t.name}</h3>
-                <p>{t.role}</p>
+                {t.role && <p>{t.role}</p>}
                 {t.roleDetail && <p>{t.roleDetail}</p>}
                 {t.languages && <p className="teamLanguages">🌐 {t.languages}</p>}
+                <p className="teamPlace">Sprechstunde in: {t.places}</p>
                 <span className="teamMore">Vollständiges Profil ansehen →</span>
               </Link>
             </FadeIn>
           ))}
         </div>
-        <FadeIn>
-          <div className="groupTeam">
-            <h3>Ärzteteam unserer weiteren Praxen</h3>
-            <p>Auch sie gehört zu den Praxen Jerumed. Ihre Sprechstunde findet am genannten Standort statt, nicht in Zürich-Altstetten.</p>
-            <ul className="groupTeamList" role="list">
-              {GROUP_TEAM.map((d) => (
-                <li key={d.url}>
-                  <PersonIcon />
-                  <p>
-                    <a href={d.url} target="_blank" rel="noopener noreferrer">{d.name}</a>
-                    <span><strong>Sprechstunde in: {d.places}</strong></span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </FadeIn>
       </div>
     </section>
   );
